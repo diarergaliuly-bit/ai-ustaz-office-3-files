@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kk">
 <head>
   <meta charset="UTF-8" />
@@ -262,7 +262,7 @@
       border-radius: 2px;
     }
 
-    /* 2D Workstations (Desk + Chair + PC Monitor) */
+    /* 2D Workstations (Desk + PC Monitor) */
     .workstation-2d {
       position: absolute;
       width: 124px;
@@ -340,7 +340,7 @@
       border-bottom: 2px solid #d97706;
     }
 
-    /* 2D Design Studio Zone */
+    /* 2D Design & Studio Zone */
     .prop-studio {
       bottom: 16px;
       right: 18px;
@@ -420,6 +420,14 @@
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
     .type-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -681,7 +689,6 @@
           </div>
         </div>
 
-        <!-- 4 Workstations with PC -->
         <div class="workstation-2d" id="desk-diar" style="left:22%;top:35%;transform:translate(-50%,-50%);">
           <div class="pc-screen"></div>
           <div class="pc-stand"></div>
@@ -706,7 +713,6 @@
           <div class="desk-label">ЖАНДОС • ПК</div>
         </div>
 
-        <!-- 2D Coffee Zone + Coffee Machine -->
         <div class="room-prop prop-coffee">
           <div class="coffee-machine-2d">
             <div class="cm-led"></div>
@@ -718,7 +724,6 @@
           </div>
         </div>
 
-        <!-- 2D Design & Studio Zone -->
         <div class="room-prop prop-studio">
           <div class="studio-easel-2d">🎨</div>
           <div style="text-align:left;">
@@ -727,7 +732,6 @@
           </div>
         </div>
 
-        <!-- Agent Sprites -->
         <div class="agent-sprite" id="sprite-diar" onclick="selectAgentDetails('diar')">
           <div class="sprite-body" style="background:linear-gradient(135deg,#2563eb,#7c3aed);">Д</div>
           <div class="sprite-name">Диар</div>
@@ -763,7 +767,7 @@
         </div>
         <div style="text-align:right;">
           <span class="badge" id="detail-status">Күйі: Дайын</span>
-          <div id="detail-activity" style="font-size:12px;color:#cbd5e1;margin-top:6px;">Өз үстелінде</div>
+          <div id="detail-activity" style="font-size:12px;color:#cbd5e1;margin-top:6px;">Өз үстелінде (ПК)</div>
         </div>
       </div>
     </section>
@@ -896,7 +900,7 @@
     let currentSlideIdx = 0;
     let movementEnabled = true;
     let selectedAgentKey = "diar";
-    let historyItems = JSON.parse(localStorage.getItem("ai_office_4_v6_history") || "[]");
+    let historyItems = JSON.parse(localStorage.getItem("ai_office_4_v7_history") || "[]");
 
     const AGENTS_META = {
       diar: {
@@ -1803,7 +1807,7 @@
       };
 
       historyItems.unshift(lastResult);
-      localStorage.setItem("ai_office_4_v6_history", JSON.stringify(historyItems.slice(0, 40)));
+      localStorage.setItem("ai_office_4_v7_history", JSON.stringify(historyItems.slice(0, 40)));
       renderStatsAndHistory();
 
       setAgentState("diar", "Дайын", "Нәтижені қабылдады");
@@ -1916,7 +1920,7 @@
 
     function clearHistory() {
       historyItems = [];
-      localStorage.removeItem("ai_office_4_v6_history");
+      localStorage.removeItem("ai_office_4_v7_history");
       renderStatsAndHistory();
     }
 
