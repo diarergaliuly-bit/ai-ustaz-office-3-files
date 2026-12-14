@@ -1,7 +1,6 @@
-{
+ {
   "name": "ai-ustaz-office",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
-  "dependencies": {}
+  "type": "module"
 }
