@@ -1931,211 +1931,41 @@
   </script>
 </body>
 </html>
-<!DOCTYPE html>
-<html lang="kk">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Физика: Интерактивті ойын</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
-    .game-box { max-width: 720px; margin: 0 auto; background: #1e293b; border-radius: 14px; padding: 24px; }
-    .hud { display: flex; justify-content: space-between; gap: 12px; background: #0f172a; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; }
-    .badge { background: #334155; padding: 6px 10px; border-radius: 8px; font-weight: bold; }
-    .options { display: grid; gap: 10px; margin-top: 14px; }
-    button { cursor: pointer; border: none; border-radius: 8px; padding: 12px 16px; font-size: 15px; }
-    .opt-btn { background: #334155; color: #f8fafc; text-align: left; }
-    .opt-btn:hover { background: #475569; }
-    .primary-btn { background: #2563eb; color: #fff; margin-top: 14px; }
-    .feedback { margin-top: 14px; padding: 12px; border-radius: 8px; background: #0f172a; min-height: 22px; }
-    input { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; width: 220px; }
-  </style>
-</head>
-<body>
-  <div class="game-box">
-    <div class="hud">
-      <div class="badge" id="round-info">Сұрақ: 1 / 4</div>
-      <div class="badge" id="score-info">Ұпай: 0</div>
-      <div class="badge" id="streak-info">Серия: 0</div>
-    </div>
-
-    <div id="question-area"></div>
-    <div class="feedback" id="feedback"></div>
-    <button class="primary-btn" id="next-btn" style="display:none;">Келесі тапсырма</button>
-    <button class="primary-btn" id="restart-btn" style="display:none;">Қайта ойнау</button>
+ <div id="game-panel" style="display: none;">
+  <div id="game-hud">
+    <span id="game-round">Тапсырма: 1 / 4</span>
+    <span id="game-score">Ұпай: 0</span>
+    <span id="game-streak">Серия: 0</span>
   </div>
+  <div id="game-content"></div>
+  <button type="button" id="close-game-btn">Жабу</button>
+</div>
 
-  <script>
-    const questions = [
-      {
-        type: "choice",
-        tag: "1-раунд • Тест",
-        question: "Күштің ХБЖ-дағы өлшем бірлігі қандай?",
-        options: ["Джоуль (Дж)", "Ньютон (Н)", "Ватт (Вт)", "Паскаль (Па)"],
-        answer: 1,
-        points: 10,
-        explain: "Күш Ньютонмен (Н) өлшенеді."
-      },
-      {
-        type: "input",
-        tag: "2-раунд • Есептеу",
-        question: "Денеге 12 Н күш әсер еткенде 3 м/с² үдеу алса, массасы неше кг?",
-        accept: ["4", "4 кг"],
-        points: 15,
-        explain: "m = F / a = 12 / 3 = 4 кг."
-      },
-      {
-        type: "choice",
-        tag: "3-раунд • Чын / Жалған",
-        question: "Тұжырым: Ауырлық күші массаға тәуелді.",
-        options: ["Чын", "Жалған"],
-        answer: 0,
-        points: 10,
-        explain: "Fауырлық = m · g, сондықтан масса өскенде ауырлық күші де артады."
-      },
-      {
-        type: "choice",
-        tag: "4-раунд • Құбылыс",
-        question: "Пойыз кенет тежелгенде жолаушылардың алға қарай еңкеюі немен түсіндіріледі?",
-        options: ["Инерциямен", "Үйкеліспен", "Серпімділікпен", "Диффузиямен"],
-        answer: 0,
-        points: 15,
-        explain: "Дене жылдамдығын бірден өзгертпеуге тырысады — бұл инерция."
+<script>
+  const gamePanel = document.getElementById("game-panel");
+  const gameContent = document.getElementById("game-content");
+  const closeGameBtn = document.getElementById("close-game-btn");
+
+  function openGameModal(htmlOrGameConfig) {
+    gamePanel.style.display = "block";
+    if (typeof htmlOrGameConfig === "string") {
+      gameContent.innerHTML = htmlOrGameConfig;
+    }
+  }
+
+  function closeGameModal() {
+    gamePanel.style.display = "none";
+    gameContent.innerHTML = "";
+  }
+
+  closeGameBtn.addEventListener("click", closeGameModal);
+
+  document.querySelectorAll('input[name="taskType"], button[data-task-type]').forEach((el) => {
+    el.addEventListener("click", () => {
+      const type = el.dataset.taskType || el.value || "";
+      if (type !== "game" && type !== "ойын") {
+        closeGameModal();
       }
-    ];
-
-    let deck = [];
-    let index = 0;
-    let score = 0;
-    let streak = 0;
-    let answered = false;
-
-    const roundInfo = document.getElementById("round-info");
-    const scoreInfo = document.getElementById("score-info");
-    const streakInfo = document.getElementById("streak-info");
-    const questionArea = document.getElementById("question-area");
-    const feedback = document.getElementById("feedback");
-    const nextBtn = document.getElementById("next-btn");
-    const restartBtn = document.getElementById("restart-btn");
-
-    function playTone(ok) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = ok ? "sine" : "triangle";
-        osc.frequency.value = ok ? 660 : 220;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.16);
-      } catch (e) {}
-    }
-
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function updateHud() {
-      roundInfo.textContent = `Тапсырма: ${Math.min(index + 1, deck.length)} / ${deck.length}`;
-      scoreInfo.textContent = `Ұпай: ${score}`;
-      streakInfo.textContent = `Серия: ${streak}`;
-    }
-
-    function handleResult(isCorrect, explain, pts) {
-      if (answered) return;
-      answered = true;
-      if (isCorrect) {
-        streak += 1;
-        const bonus = streak >= 2 ? 5 : 0;
-        score += pts + bonus;
-        playTone(true);
-        feedback.textContent = `Дұрыс! +${pts + bonus} ұпай (бонус: +${bonus}). ${explain}`;
-      } else {
-        streak = 0;
-        playTone(false);
-        feedback.textContent = `Қате. ${explain}`;
-      }
-      updateHud();
-      nextBtn.style.display = "inline-block";
-    }
-
-    function renderQuestion() {
-      answered = false;
-      feedback.textContent = "";
-      nextBtn.style.display = "none";
-      updateHud();
-
-      const item = deck[index];
-      let html = `<div style="color:#93c5fd;font-size:13px;margin-bottom:6px;">${item.tag}</div>`;
-      html += `<h3 style="margin:0 0 12px 0;">${item.question}</h3>`;
-
-      if (item.type === "choice") {
-        html += `<div class="options">`;
-        item.options.forEach((opt, idx) => {
-          html += `<button class="opt-btn" data-idx="${idx}">${opt}</button>`;
-        });
-        html += `</div>`;
-        questionArea.innerHTML = html;
-
-        questionArea.querySelectorAll(".opt-btn").forEach((btn) => {
-          btn.onclick = () => {
-            const chosen = Number(btn.dataset.idx);
-            handleResult(chosen === item.answer, item.explain, item.points);
-          };
-        });
-      } else {
-        html += `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <input id="ans-input" type="text" placeholder="Жауапты жазыңыз..." />
-          <button class="opt-btn" id="check-input-btn">Тексеру</button>
-        </div>`;
-        questionArea.innerHTML = html;
-
-        document.getElementById("check-input-btn").onclick = () => {
-          const val = document.getElementById("ans-input").value.trim().toLowerCase();
-          const ok = item.accept.some((a) => a.toLowerCase() === val);
-          handleResult(ok, item.explain, item.points);
-        };
-      }
-    }
-
-    function showSummary() {
-      questionArea.innerHTML = `
-        <h2>Ойын аяқталды!</h2>
-        <p>Жалпы ұпай: <strong>${score}</strong></p>
-        <p>Нәтиже: <strong>${score >= 35 ? "Физика шебері" : score >= 20 ? "Жақсы нәтиже" : "Тағы бір рет сынап көріңіз"}</strong></p>
-      `;
-      feedback.textContent = "";
-      nextBtn.style.display = "none";
-      restartBtn.style.display = "inline-block";
-    }
-
-    function startGame() {
-      deck = shuffle(questions);
-      index = 0;
-      score = 0;
-      streak = 0;
-      restartBtn.style.display = "none";
-      renderQuestion();
-    }
-
-    nextBtn.onclick = () => {
-      index += 1;
-      if (index < deck.length) {
-        renderQuestion();
-      } else {
-        showSummary();
-      }
-    };
-
-    restartBtn.onclick = startGame;
-    startGame();
-  </script>
-</body>
-</html>
+    });
+  });
+</script>
