@@ -61,3 +61,44 @@ export default async function handler(req, res) {
     });
   }
 } 
+function cleanMarkdownForDoc(text = "") {
+  return String(text)
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/`(.*?)`/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+    const userPrompt = String(body.prompt || body.message || "").trim();
+
+    if (!userPrompt) {
+      return res.status(400).json({ error: "Prompt is required" });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ error: "GEMINI_API_KEY is not configured" });
+    }
+
+    // Мұнда өзіңіздің fetch(...) арқылы Gemini API шақыруыңызды қойыңыз
+    // және нәтижесін text айнымалысына алыңыз:
+    const text = "";
+
+    return res.status(200).json({
+      text,
+      docText: cleanMarkdownForDoc(text),
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || "Server error" });
+  }
+}
