@@ -2405,3 +2405,111 @@
     URL.revokeObjectURL(url);
   }
 </script>
+<script>
+  function escapeWordText(str = "") {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /**
+   * Қарапайым мәтінді әр жолы қатаң Times New Roman 12pt болатын HTML-ге айналдырады
+   */
+  function textToStrictTnr12(rawText = "") {
+    const lines = String(rawText).replace(/\r\n/g, "\n").split("\n");
+    return lines
+      .map((line) => {
+        const clean = line.trim();
+        if (!clean) {
+          return `<p style="margin:0 0 6pt 0;font-family:'Times New Roman',Times,serif;font-size:12pt;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';"><font face="Times New Roman" size="3">&nbsp;</font></p>`;
+        }
+        return `<p style="margin:0 0 6pt 0;line-height:1.35;text-align:justify;font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000000;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';mso-bidi-font-family:'Times New Roman';"><font face="Times New Roman" size="3" color="#000000">${escapeWordText(clean)}</font></p>`;
+      })
+      .join("");
+  }
+
+  /**
+   * Толық Word (.doc) құжатын құрастыру: пікір блоксыз, барлық жерде Times New Roman 12pt
+   */
+  function buildKmjWordHtml({
+    title = "Физика",
+    type = "ҚМЖ",
+    agent = "Виктор",
+    date = new Date().toLocaleString("kk-KZ"),
+    bodyText = ""
+  }) {
+    const tnrStyle = `font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000000;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';mso-bidi-font-family:'Times New Roman';`;
+
+    return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8">
+  <title>${escapeWordText(title)}</title>
+  <!--[if gte mso 9]>
+  <xml>
+    <w:WordDocument>
+      <w:View>Print</w:View>
+      <w:Zoom>100</w:Zoom>
+      <w:DoNotOptimizeForBrowser/>
+    </w:WordDocument>
+  </xml>
+  <![endif]-->
+  <style>
+    @page WordSection1 {
+      size: 210mm 297mm;
+      margin: 20mm 20mm 20mm 20mm;
+    }
+    div.WordSection1 { page: WordSection1; }
+    body, p, div, span, td, th, li, h1, h2, h3 {
+      font-family: "Times New Roman", Times, serif !important;
+      font-size: 12pt !important;
+      color: #000000 !important;
+      mso-ascii-font-family: "Times New Roman" !important;
+      mso-hansi-font-family: "Times New Roman" !important;
+      mso-bidi-font-family: "Times New Roman" !important;
+      mso-fareast-font-family: "Times New Roman" !important;
+    }
+  </style>
+</head>
+<body style="background:#ffffff;margin:0;${tnrStyle}">
+  <div class="WordSection1" style="${tnrStyle}">
+    <p style="margin:0 0 8pt 0;font-weight:bold;${tnrStyle}">
+      <font face="Times New Roman" size="3" color="#000000"><b>${escapeWordText(title)}</b></font>
+    </p>
+    <p style="margin:0 0 10pt 0;${tnrStyle}">
+      <font face="Times New Roman" size="3" color="#000000">
+        <b>Түрі:</b> ${escapeWordText(type)} &nbsp;|&nbsp;
+        <b>Орындаушы:</b> ${escapeWordText(agent)} &nbsp;|&nbsp;
+        <b>Күні:</b> ${escapeWordText(date)}
+      </font>
+    </p>
+    <hr style="border:none;border-top:1px solid #94a3b8;margin:0 0 12pt 0;" />
+
+    ${textToStrictTnr12(bodyText)}
+  </div>
+</body>
+</html>`;
+  }
+
+  /**
+   * .doc файлды жүктеу
+   */
+  function downloadKmjDoc(filename, params) {
+    const html = buildKmjWordHtml(params);
+    const blob = new Blob(["\ufeff", html], {
+      type: "application/msword;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename.endsWith(".doc") ? filename : `${filename}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+</script>
