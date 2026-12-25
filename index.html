@@ -1841,21 +1841,65 @@
         downloadBlob(new Blob([htmlContent], { type: "text/html;charset=utf-8" }), `${slug}_oyyn.html`);
         return;
       }
+const esc = (str = "") =>
+    String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
 
-      const docHtml = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>${escapeHtml(lastResult.title)}</title></head>
-<body style="font-family: Calibri, Arial, sans-serif; line-height: 1.5; padding: 24px;">
-  <h2>${escapeHtml(lastResult.title)}</h2>
-  <p><strong>Түрі:</strong> ${escapeHtml(lastResult.type)} | <strong>Орындаушы:</strong> ${escapeHtml(lastResult.worker)} | <strong>Күні:</strong> ${escapeHtml(lastResult.date)}</p>
-  <hr/>
-  <pre style="white-space: pre-wrap; font-family: inherit;">${escapeHtml(lastResult.body)}</pre>
-  <hr/>
-  <h3>Абдуллахтың тексеру пікірі</h3>
-  <pre style="white-space: pre-wrap; font-family: inherit;">${escapeHtml(lastResult.review)}</pre>
+  const cleanBody = String(lastResult.body || "")
+    .split(/Абдуллахтың тексеру пікірі|Тексеруші Абдуллахтың/i)[0]
+    .replace(/\r\n/g, "\n")
+    .trim();
+
+  const bodyParagraphs = cleanBody
+    .split("\n")
+    .map((line) => {
+      const t = line.trim();
+      if (!t) {
+        return `<p style="margin:0 0 6pt 0;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';"><font face="Times New Roman" size="3">&nbsp;</font></p>`;
+      }
+      return `<p style="margin:0 0 6pt 0;line-height:1.35;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';"><font face="Times New Roman" size="3" color="#000000">${esc(t)}</font></p>`;
+    })
+    .join("");
+
+  const metaLine = `<b>Түрі:</b> ${esc(lastResult.type || "ҚМЖ")} | <b>Орындаушы:</b> ${esc(lastResult.worker || "Виктор")} | <b>Күні:</b> ${esc(lastResult.date || new Date().toLocaleString("kk-KZ"))}`;
+
+  const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8">
+  <title>${esc(lastResult.title || "ҚМЖ")}</title>
+  <style>
+    @page { size: A4; margin: 20mm; }
+    body, p, div, span, td, th, li, h1, h2, h3, pre {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      color: #000000;
+      mso-ascii-font-family: "Times New Roman";
+      mso-hansi-font-family: "Times New Roman";
+      mso-bidi-font-family: "Times New Roman";
+    }
+  </style>
+</head>
+<body>
+  <div class="WordSection1">
+    <p style="margin:0 0 6pt 0;"><font face="Times New Roman" size="3" color="#000000"><b>${esc(lastResult.title || "ҚМЖ")}</b></font></p>
+    <p style="margin:0 0 10pt 0;"><font face="Times New Roman" size="3" color="#000000">${metaLine}</font></p>
+    <hr style="border:none;border-top:1px solid #94a3b8;margin:0 0 12pt 0;">
+    ${bodyParagraphs}
+  </div>
 </body>
 </html>`;
-      downloadBlob(new Blob([docHtml], { type: "application/msword;charset=utf-8" }), `${slug}_${lastResult.type}.doc`);
+
+  const docBlob = new Blob(["\ufeff", docHtml], {
+    type: "application/msword;charset=utf-8"
+  });
+  downloadBlob(docBlob, `${slug}_${lastResult.type || "ҚМЖ"}.doc`);
+  
     }
 
     function downloadBlob(blob, filename) {
