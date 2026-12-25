@@ -2239,3 +2239,138 @@
     );
   })();
 </script>
+<!-- === КМЖ: ШРИФТ TIMES NEW ROMAN 12 PT + ЭКСПОРТ В WORD/ПЕЧАТЬ === -->
+<style>
+  /* Базовый стиль для блоков, где выводится КМЖ */
+  .kmj-output,
+  [data-agent="viktor"] .output,
+  [data-doc-type="kmj"] {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 12pt;
+    line-height: 1.45;
+  }
+
+  /* Внутри документа КМЖ сохраняем единый 12pt (при необходимости заголовки можно настроить отдельно) */
+  .kmj-output p,
+  .kmj-output li,
+  .kmj-output td,
+  .kmj-output th,
+  .kmj-output div {
+    font-family: inherit;
+    font-size: 12pt;
+  }
+
+  .kmj-toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+  }
+
+  .kmj-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.85);
+    color: #f8fafc;
+    cursor: pointer;
+  }
+
+  .kmj-btn:hover {
+    background: rgba(51, 65, 85, 0.95);
+  }
+</style>
+
+<script>
+  (function () {
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function textToKmjHtml(rawText) {
+      const lines = String(rawText ?? "").replace(/\r\n/g, "\n").split("\n");
+      return lines
+        .map((line) => (line.trim() === "" ? "<p>&nbsp;</p>" : `<p>${escapeHtml(line)}</p>`))
+        .join("");
+    }
+
+    /**
+     * Выводит текст КМЖ в контейнер со шрифтом Times New Roman 12pt
+     * и добавляет кнопки скачивания .doc (Word) и печати.
+     */
+    window.renderKmjOutput = function (target, kmjText, title = "КМЖ") {
+      const container = typeof target === "string" ? document.querySelector(target) : target;
+      if (!container) return;
+
+      const safeTitle = escapeHtml(title);
+      const bodyHtml = textToKmjHtml(kmjText);
+
+      container.innerHTML = `
+        <div class="kmj-toolbar">
+          <button type="button" class="kmj-btn" data-kmj-action="doc">📄 Скачать .doc (12pt)</button>
+          <button type="button" class="kmj-btn" data-kmj-action="print">🖨️ Печать / PDF</button>
+        </div>
+        <div class="kmj-output" contenteditable="true">${bodyHtml}</div>
+      `;
+
+      const docBtn = container.querySelector('[data-kmj-action="doc"]');
+      const printBtn = container.querySelector('[data-kmj-action="print"]');
+
+      docBtn.addEventListener("click", () => {
+        const content = container.querySelector(".kmj-output").innerHTML;
+        const wordHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: A4; margin: 20mm; }
+    body, p, div, td, th, li {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>${content}</body>
+</html>`;
+        const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${title.replace(/[^\wа-яА-ЯёЁәіңғүұқөһ-]+/gi, "_") || "kmj"}.doc`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      printBtn.addEventListener("click", () => {
+        const content = container.querySelector(".kmj-output").innerHTML;
+        const win = window.open("", "_blank");
+        if (!win) return;
+        win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${safeTitle}</title>
+  <style>
+    @page { size: A4; margin: 20mm; }
+    body, p, div, td, th, li {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>${content}</body>
+</html>`);
+        win.document.close();
+        win.focus();
+        win.print();
+      });
+    };
+  })();
+</script>
