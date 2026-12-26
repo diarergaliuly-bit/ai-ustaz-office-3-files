@@ -1,49 +1,67 @@
- export default async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const userPrompt = body.prompt || body.message || "";
+    const { type = "ҚМЖ", title = "Сабақ", prompt = "" } = req.body || {};
 
-    if (!userPrompt.trim()) {
-      return res.status(400).json({ error: "Prompt is required" });
-    }
+    const systemPrompt = [
+      "Сен қазақ тіліндегі ҚМЖ, презентация және интерактивті ойын сценарийлерін дайындайтын көмекшісің.",
+      "Тек негізгі оқу-әдістемелік материалды жаз.",
+      "Ешқандай тексерушінің пікірін, қорытынды бағасын немесе «Абдуллах» деген есімді мүлде қоспа.",
+      "Мәтінді таза, құрылымды, Times New Roman 12 pt құжатына сай етіп бер."
+    ].join(" ");
 
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+    const userMessage = `Түрі: ${type}\nТақырыбы: ${title}\nТапсырма: ${prompt || "Сабақ жоспарын құрастыр."}`;
+
+    const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      return res.status(500).json({ error: "GEMINI_API_KEY is not configured" });
+      const fallbackReply = sanitizeOutput(
+        `${title}\n\n1. Сабақтың мақсаты:\n${prompt || "Оқушылардың жаңа тақырыпты меңгеруі."}\n\n2. Сабақ барысы:\n- Ұйымдастыру кезеңі (3 мин)\n- Жаңа тақырыпты түсіндіру (15 мин)\n- Бекіту тапсырмалары (17 мин)\n- Рефлексия (5 мин)`
+      );
+      return res.status(200).json({ reply: fallbackReply, mode: "local-fallback" });
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: userPrompt }] }]
-        })
-      }
-    );
+    const endpoint =
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+      encodeURIComponent(apiKey);
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userMessage }] }],
+        generationConfig: {
+          temperature: 0.5,
+          maxOutputTokens: 2048
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      return res.status(502).json({ error: "Upstream API error", detail: errText });
+    }
 
     const data = await response.json();
+    const rawText =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p?.text || "")
+        .join("\n")
+        .trim() || "";
 
-    if (!response.ok || data?.error) {
-      const apiMessage = data?.error?.message || `Gemini API error (${response.status})`;
-      return res.status(response.status || 500).json({
-        error: apiMessage,
-        details: data?.error || null
-      });
-    }
-
-    const replyText =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text || "Жауап алу мүмкін болмады.";
-
-    return res.status(200).json({ reply: replyText });
-  } catch (error) {
-    return res.status(500).json({
-      error: error?.message || "Server error"
-    });
+    const reply = sanitizeOutput(rawText) || `${title}\n\nМатериал дайындалды.`;
+    return res.status(200).json({ reply });
+  } catch (err) {
+    return res.status(500).json({ error: "Server error", detail: err?.message || String(err) });
   }
 }
+
+function sanitizeOutput(text = "") {
+  return String(text)
+    .split(/Абдуллахтың тексеру пікірі|Тексеруші Абдуллахтың|Тексерушінің қорытындысы|Абдуллах тексергені/i)[0]
+    .replace(/\r\n/g, "\n")
+    .trim();
+} 
