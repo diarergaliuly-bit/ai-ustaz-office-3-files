@@ -3,2211 +3,388 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI ОФИС — 2D Басқару Орталығы</title>
+  <title>AI Офис — 2D Басқару (Aero)</title>
   <style>
     :root {
-      --bg: #070d1a;
-      --panel: #0e172a;
-      --panel-2: #13203b;
-      --border: #223458;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #06b6d4;
-      --ok: #10b981;
-      --warn: #f59e0b;
+      --bg-top: #dff4ff;
+      --bg-mid: #cfeff7;
+      --bg-bot: #e6f7ef;
+      --glass: rgba(255, 255, 255, 0.66);
+      --glass-strong: rgba(255, 255, 255, 0.84);
+      --border: rgba(255, 255, 255, 0.85);
+      --line: rgba(14, 116, 144, 0.16);
+      --ink: #0f2942;
+      --muted: #47687d;
+      --aqua: #0ea5e9;
+      --mint: #10b981;
+      --iris: #38bdf8;
+      --shadow: 0 18px 42px rgba(14, 116, 144, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #112244, var(--bg) 55%);
-      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.42), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.34), transparent 38%),
+        radial-gradient(circle at 55% 92%, rgba(125, 211, 252, 0.38), transparent 44%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
     }
-
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -12% -8% auto -8%;
+      height: 46vh;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.78), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
     .sidebar {
-      width: 250px;
-      background: rgba(11, 19, 36, 0.95);
+      width: 272px;
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(150%);
       border-right: 1px solid var(--border);
-      padding: 20px 14px;
+      padding: 24px 16px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 10px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      box-shadow: 8px 0 30px rgba(14, 116, 144, 0.07);
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border-radius: 12px;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-    }
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid;
-      place-items: center;
+      gap: 11px;
       font-weight: 800;
-      color: #fff;
-    }
-    .brand h2 { font-size: 15px; letter-spacing: 0.4px; }
-    .brand span { font-size: 11px; color: var(--muted); }
-
-    .nav-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 0 10px;
+      font-size: 16px;
+      padding: 8px 10px 18px;
+      border-bottom: 1px solid var(--line);
       margin-bottom: 6px;
-      letter-spacing: 0.8px;
+    }
+    .orb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #ffffff 0%, #38bdf8 48%, #0284c7 100%);
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.65);
     }
     .nav-btn {
       width: 100%;
       text-align: left;
-      background: transparent;
+      padding: 12px 14px;
+      border-radius: 14px;
       border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.35);
       color: var(--muted);
-      padding: 10px 12px;
-      border-radius: 10px;
       cursor: pointer;
       font-size: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: 0.15s;
-      margin-bottom: 4px;
+      font-weight: 600;
+      transition: all 0.2s ease;
     }
-    .nav-btn:hover { background: var(--panel-2); color: var(--text); }
+    .nav-btn:hover {
+      background: var(--glass-strong);
+      border-color: var(--border);
+      color: var(--ink);
+      transform: translateX(3px);
+    }
     .nav-btn.active {
-      background: linear-gradient(90deg, rgba(59,130,246,0.22), rgba(6,182,212,0.1));
-      border-color: rgba(59,130,246,0.45);
-      color: #fff;
-      font-weight: 600;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.2));
+      border-color: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
-
-    .leader-card {
+    .sidebar-foot {
       margin-top: auto;
-      background: var(--panel);
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.52);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
     }
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      flex-shrink: 0;
-    }
-
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .main { flex: 1; padding: 28px; max-width: 1180px; position: relative; z-index: 1; }
     .topbar {
-      height: 62px;
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      background: rgba(10, 17, 32, 0.8);
-      backdrop-filter: blur(8px);
+      align-items: center;
       gap: 12px;
-    }
-    .status-pills { display: flex; gap: 10px; flex-wrap: wrap; }
-    .pill {
-      font-size: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-
-    .content { padding: 24px; display: none; flex-direction: column; gap: 20px; }
-    .content.active { display: flex; }
-
-    .hero {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      margin-bottom: 20px;
     }
-    .hero h1 { font-size: 24px; }
-    .hero p { color: var(--muted); font-size: 14px; margin-top: 4px; }
-
-    .btn {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-weight: 600;
+    .topbar h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; color: #0b3554; }
+    .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
       font-size: 12px;
-      cursor: pointer;
-      transition: 0.15s;
+      font-weight: 700;
+      color: #065f46;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
     }
-    .btn:hover:not(:disabled) { filter: brightness(1.12); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 22px; font-weight: 800; margin-top: 6px; color: #0c4a6e; }
+    .content { display: none; animation: aeroFade 0.24s ease; }
+    .content.active { display: block; }
+    @keyframes aeroFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+    .row > input { flex: 1 1 240px; }
+    input:focus, textarea:focus {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: var(--aqua);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .btn {
+      padding: 11px 17px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(224, 242, 254, 0.78));
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(14, 116, 144, 0.12), inset 0 1px 0 #fff;
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(14, 116, 144, 0.2); }
+    .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #1d4ed8);
-      border-color: transparent;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-color: rgba(255, 255, 255, 0.65);
       color: #fff;
     }
     .btn-ok {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-    }
-    .btn-ppt {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .stat-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-    .stat-val { font-size: 26px; font-weight: 800; margin: 8px 0 4px; }
-    .stat-sub { font-size: 12px; color: var(--muted); }
-
-    /* 2D Cabinet Map */
-    .cabinet-stage {
-      position: relative;
-      width: 100%;
-      height: 540px;
-      background:
-        linear-gradient(to right, rgba(59,130,246,0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(59,130,246,0.08) 1px, transparent 1px),
-        #071124;
-      background-size: 32px 32px;
-      border: 1px solid #284270;
-      border-radius: 16px;
-      overflow: hidden;
-    }
-    .room-prop {
-      position: absolute;
-      border-radius: 12px;
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      background: rgba(15, 29, 58, 0.9);
-      color: #cbd5e1;
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 8px;
-      user-select: none;
-      z-index: 2;
-    }
-    .prop-board {
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 260px;
-      height: 54px;
-      border-color: #38bdf8;
-      background: rgba(12, 33, 66, 0.95);
-    }
-    .prop-shelf {
-      top: 16px;
-      right: 18px;
-      width: 175px;
-      height: 60px;
-    }
-    .shelf-bars {
-      display: flex;
-      gap: 3px;
-      margin-top: 5px;
-    }
-    .shelf-bars span {
-      width: 7px;
-      height: 16px;
-      border-radius: 2px;
-    }
-
-    /* 2D Workstations (Desk + PC Monitor) */
-    .workstation-2d {
-      position: absolute;
-      width: 124px;
-      height: 76px;
-      border-radius: 12px;
-      background: rgba(19, 35, 68, 0.92);
-      border: 1px solid #35588e;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      z-index: 3;
-      user-select: none;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-    }
-    .pc-screen {
-      width: 34px;
-      height: 20px;
-      border-radius: 4px;
-      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
-      border: 2px solid #94a3b8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
-    }
-    .pc-stand {
-      width: 10px;
-      height: 4px;
-      background: #94a3b8;
-      border-radius: 2px;
-      margin-top: -3px;
-    }
-    .desk-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: #cbd5e1;
-      letter-spacing: 0.3px;
-    }
-
-    /* 2D Coffee Zone with Coffee Machine */
-    .prop-coffee {
-      bottom: 16px;
-      left: 18px;
-      width: 182px;
-      height: 86px;
-      border-color: #f59e0b;
-      background: rgba(34, 24, 12, 0.92);
-      flex-direction: row;
-      gap: 10px;
-      padding: 8px 12px;
-    }
-    .coffee-machine-2d {
-      width: 34px;
-      height: 46px;
-      border-radius: 8px 8px 4px 4px;
-      background: linear-gradient(180deg, #334155, #1e293b);
-      border: 1.5px solid #fbbf24;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px;
-      flex-shrink: 0;
-    }
-    .cm-led {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10b981;
-    }
-    .cm-cup {
-      width: 12px;
-      height: 10px;
-      border-radius: 2px;
-      background: #f8fafc;
-      border-bottom: 2px solid #d97706;
-    }
-
-    /* 2D Design & Studio Zone */
-    .prop-studio {
-      bottom: 16px;
-      right: 18px;
-      width: 196px;
-      height: 86px;
-      border-color: #c084fc;
-      background: rgba(30, 18, 48, 0.92);
-      flex-direction: row;
-      gap: 10px;
-      padding: 8px 12px;
-    }
-    .studio-easel-2d {
-      width: 38px;
-      height: 46px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, #ec4899, #8b5cf6);
-      border: 1.5px solid #e9d5ff;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    .agent-sprite {
-      position: absolute;
-      width: 96px;
-      transform: translate(-50%, -50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      z-index: 10;
-    }
-    .agent-sprite:hover .sprite-body {
-      transform: scale(1.08);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
-    }
-    .sprite-body {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border-color: rgba(255, 255, 255, 0.65);
       color: #fff;
-      border: 2px solid rgba(255,255,255,0.75);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.5);
-      transition: transform 0.15s, box-shadow 0.15s;
     }
-    .sprite-name {
-      margin-top: 4px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(10, 19, 38, 0.94);
-      border: 1px solid #35568c;
-      font-size: 11px;
-      font-weight: 700;
-      color: #f8fafc;
-      white-space: nowrap;
-    }
-    .sprite-role {
-      font-size: 10px;
-      color: #93c5fd;
-      text-align: center;
-      margin-top: 1px;
-      text-shadow: 0 1px 4px #000;
-    }
-
-    .agent-info-drawer {
-      background: var(--panel);
-      border: 1px solid #35568c;
-      border-radius: 14px;
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-
-    .type-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .chip {
-      padding: 7px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.56);
       color: var(--muted);
-      font-size: 12px;
       cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.16s ease;
     }
     .chip.active {
-      background: rgba(59, 130, 246, 0.22);
-      border-color: var(--accent);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #fff;
-      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28);
     }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #080f1e;
-      color: var(--text);
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-    textarea { min-height: 92px; resize: vertical; }
-
     .output-box {
-      background: #080f1e;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
       white-space: pre-wrap;
-      font-size: 13px;
-      line-height: 1.55;
-      max-height: 440px;
-      overflow-y: auto;
-    }
-
-    .slides-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      max-height: 480px;
-      overflow-y: auto;
-    }
-    .slide-card {
-      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
       padding: 18px;
-      border: 1px solid rgba(255,255,255,0.14);
+      min-height: 215px;
+      line-height: 1.62;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .office-map {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      align-items: center;
-    }
-    .slide-num {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      opacity: 0.85;
-      margin-bottom: 4px;
-    }
-    .slide-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
-    .slide-bullets { padding-left: 18px; font-size: 13px; line-height: 1.55; }
-    .slide-art-box {
-      border-radius: 12px;
-      padding: 10px;
-      background: rgba(255,255,255,0.06);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-align: center;
-    }
-    .slide-visual-cap {
-      font-size: 11px;
-      opacity: 0.9;
-    }
-
-    .slideshow-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 18, 0.94);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      z-index: 999;
-    }
-    .slideshow-modal.open { display: flex; }
-    .slideshow-stage {
-      width: 100%;
-      max-width: 900px;
-      min-height: 440px;
+      padding: 20px;
       border-radius: 18px;
-      padding: 32px;
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 24px;
-      align-items: center;
-      border: 1px solid rgba(255,255,255,0.18);
+      background:
+        linear-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        rgba(255, 255, 255, 0.45);
+      background-size: 26px 26px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
-    .slideshow-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 16px;
-      gap: 12px;
-    }
-
-    .review-box {
-      margin-top: 12px;
-      background: rgba(16, 185, 129, 0.07);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
-    }
-    .history-item {
+    .desk {
+      background: var(--glass-strong);
       border: 1px solid var(--border);
-      background: var(--panel-2);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(14, 116, 144, 0.1);
     }
-    .history-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
+    .desk-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .live { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      padding: 12px 18px;
+      border-radius: 14px;
+      box-shadow: 0 16px 34px rgba(14, 116, 144, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+      z-index: 999;
+      font-size: 13px;
+      font-weight: 700;
     }
-
-    @media (max-width: 860px) {
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 840px) {
       body { flex-direction: column; }
-      .sidebar { width: 100%; }
-      .cabinet-stage { height: 740px; }
-      .slide-card, .slideshow-stage { grid-template-columns: 1fr; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
-</head><body>
+</head>
+<body>
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-badge">AI</div>
-      <div>
-        <h2>AI ОФИС</h2>
-        <span>4 АГЕНТ • 2D ЖҮЙЕ</span>
-      </div>
+      <span class="orb"></span>
+      <span>AI Офис — 2D Басқару</span>
     </div>
-
-    <div>
-      <div class="nav-label">Негізгі мәзір</div>
-      <button class="nav-btn active" onclick="switchTab('dashboard', this)">📊 Басты панель</button>
-      <button class="nav-btn" onclick="switchTab('office2d', this)">🏢 2D ИИ офисі</button>
-      <button class="nav-btn" onclick="switchTab('tasks', this)">⚡ AI тапсырмалар</button>
-      <button class="nav-btn" onclick="switchTab('agents', this)">👥 Агенттер (4)</button>
-      <button class="nav-btn" onclick="switchTab('history', this)">🕒 Тапсырмалар тарихы</button>
-    </div>
-
-    <div class="leader-card">
-      <div class="avatar">Д</div>
-      <div>
-        <div style="font-size:13px;font-weight:700;">Диар</div>
-        <div style="font-size:11px;color:var(--muted);">Офис басшысы</div>
-      </div>
+    <button class="nav-btn active" onclick="uiSound('nav'); switchTab('dashboard', this)">Басты панель</button>
+    <button class="nav-btn" onclick="uiSound('nav'); switchTab('office2d', this)">2D ИИ офисі</button>
+    <button class="nav-btn" onclick="uiSound('nav'); switchTab('tasks', this)">AI тапсырмалар</button>
+    <button class="nav-btn" onclick="uiSound('nav'); switchTab('agents', this)">Агенттер (3)</button>
+    <div class="sidebar-foot">
+      Aero Glass UI • <strong>TNR 12pt</strong><br/>
+      Пікір блогы: мүлде жоқ
     </div>
   </aside>
 
-  <div class="main">
-    <header class="topbar">
-      <div id="breadcrumb" style="font-size:13px;color:var(--muted);">AI ОФИС / Басты панель</div>
-      <div class="status-pills">
-        <div class="pill"><span class="dot"></span> 4 маман дайын</div>
-        <button class="pill" style="cursor:pointer;color:#e2e8f0;" onclick="toggleMovement()" id="move-toggle-btn">
-          🚶 Қозғалыс: Қосулы
-        </button>
+  <main class="main">
+    <div class="topbar">
+      <h1>AI Офис — 2D Басқару</h1>
+      <div class="top-actions">
+        <button id="sound-btn" class="btn" onclick="toggleSound()">🔊 Дыбыс: Қосулы</button>
+        <span class="pill">Aero • .DOC 12pt</span>
       </div>
-    </header>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Дайындалған құжат</div><div class="v" id="stat-count">0</div></div>
+      <div class="stat"><div class="k">Шрифт стандарты</div><div class="v">TNR 12pt</div></div>
+      <div class="stat"><div class="k">Белсенді режим</div><div class="v" id="stat-mode">ҚМЖ</div></div>
+    </div>
 
     <section id="tab-dashboard" class="content active">
-      <div class="hero">
-        <div>
-          <h1>Қош келдіңіз, Диар 👋</h1>
-          <p>4 AI маманнан тұратын командаңыз тапсырмаларды орындап, Абдуллах сапасын тексереді.</p>
+      <div class="card">
+        <div class="chips" id="type-chips">
+          <button type="button" class="chip active" data-type="ҚМЖ">ҚМЖ</button>
+          <button type="button" class="chip" data-type="Презентация">Презентация</button>
+          <button type="button" class="chip" data-type="Ойын">Ойын</button>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn" onclick="openTabByName('office2d')">🏢 2D офисті ашу</button>
-          <button class="btn btn-primary" onclick="openTabByName('tasks')">+ Жаңа тапсырма беру</button>
-        </div>
-      </div>
 
-      <div class="grid-4">
-        <div class="card">
-          <div class="stat-title">Команда құрамы</div>
-          <div class="stat-val">4 маман</div>
-          <div class="stat-sub">Диар, Абдуллах, Виктор, Жандос</div>
+        <div class="row">
+          <input id="title-input" placeholder="Пәні / Тақырыбы (мысалы: Математика, 10-сынып)" />
+          <input id="worker-input" value="Виктор" placeholder="Орындаушы" />
         </div>
-        <div class="card">
-          <div class="stat-title">Орындалған тапсырма</div>
-          <div class="stat-val" id="stat-total">0</div>
-          <div class="stat-sub">Жүйеде тіркелген нәтижелер</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">Абдуллах тексергені</div>
-          <div class="stat-val" id="stat-checked">0</div>
-          <div class="stat-sub">Сапа бақылауынан өткен жұмыс</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">Сервер күйі</div>
-          <div class="stat-val" style="color:var(--ok);">ONLINE</div>
-          <div class="stat-sub">/api/chat байланысы</div>
+
+        <textarea id="prompt-input" placeholder="Тапсырма сипаттамасын жазыңыз немесе дайын ҚМЖ мәтінін қойыңыз..."></textarea>
+
+        <div class="row" style="margin-top:14px;margin-bottom:0;">
+          <button class="btn btn-primary" onclick="uiSound('generate'); generateResult()">Құрастыру</button>
+          <button id="export-btn" class="btn btn-ok" onclick="uiSound('export'); exportCurrentResult()" disabled>Құжатты жүктеу (.doc)</button>
+          <button class="btn" onclick="uiSound('copy'); copyResult()">Көшіру</button>
+          <button class="btn" onclick="uiSound('clear'); clearWorkspace()">Тазарту</button>
         </div>
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3>Соңғы тапсырмалар</h3>
-          <button class="btn" onclick="openTabByName('history')">Барлығын көру →</button>
-        </div>
-        <div id="recent-list" style="color:var(--muted);font-size:13px;">Әзірге тапсырма берілмеген. «AI тапсырмалар» бөлімінен жаңа тапсырма жіберіңіз.</div>
+        <div id="result-box" class="output-box">Орындалған материал осында көрінеді.</div>
       </div>
     </section>
 
     <section id="tab-office2d" class="content">
-      <div class="hero">
-        <div>
-          <h1>Интерактивті 2D ИИ Офисі</h1>
-          <p>Әр агенттің өз үстелі мен компьютері бар. Кофе машинасы мен дизайн студиясына барып қайтады, бірақ бір-біріне соқтығыспайды.</p>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn" onclick="returnAgentsHome()">🖥️ Үстелдеріне қайтару</button>
-          <button class="btn btn-primary" onclick="openTabByName('tasks')">+ Тапсырма жіберу</button>
-        </div>
-      </div>
-
-      <div class="cabinet-stage" id="cabinet-stage">
-        <div class="room-prop prop-board">
-          <strong style="color:#38bdf8;">ИНТЕРАКТИВТІ ТАҚТА</strong>
-          <span>Тапсырма &amp; Жоспар</span>
-        </div>
-
-        <div class="room-prop prop-shelf">
-          <strong style="color:#cbd5e1;">КІТАП СӨРЕСІ</strong>
-          <div class="shelf-bars">
-            <span style="background:#3b82f6;"></span>
-            <span style="background:#10b981;"></span>
-            <span style="background:#f59e0b;"></span>
-            <span style="background:#ec4899;"></span>
-            <span style="background:#8b5cf6;"></span>
-            <span style="background:#06b6d4;"></span>
-            <span style="background:#ef4444;"></span>
+      <div class="card">
+        <h2 style="margin-bottom:12px;">2D ИИ офисі</h2>
+        <div class="office-map">
+          <div class="desk">
+            <div class="desk-top"><strong>Диар</strong><span class="live"></span></div>
+            <div class="muted">Жоба жетекшісі • Бақылау</div>
           </div>
-        </div>
-
-        <div class="workstation-2d" id="desk-diar" style="left:22%;top:35%;transform:translate(-50%,-50%);">
-          <div class="pc-screen"></div>
-          <div class="pc-stand"></div>
-          <div class="desk-label">ДИАР • ПК</div>
-        </div>
-
-        <div class="workstation-2d" id="desk-abdullah" style="left:78%;top:35%;transform:translate(-50%,-50%);">
-          <div class="pc-screen" style="background:linear-gradient(135deg,#10b981,#0d9488);"></div>
-          <div class="pc-stand"></div>
-          <div class="desk-label">АБДУЛЛАХ • ПК</div>
-        </div>
-
-        <div class="workstation-2d" id="desk-doc" style="left:32%;top:64%;transform:translate(-50%,-50%);">
-          <div class="pc-screen" style="background:linear-gradient(135deg,#f59e0b,#ea580c);"></div>
-          <div class="pc-stand"></div>
-          <div class="desk-label">ВИКТОР • ПК</div>
-        </div>
-
-        <div class="workstation-2d" id="desk-media" style="left:68%;top:64%;transform:translate(-50%,-50%);">
-          <div class="pc-screen" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);"></div>
-          <div class="pc-stand"></div>
-          <div class="desk-label">ЖАНДОС • ПК</div>
-        </div>
-
-        <div class="room-prop prop-coffee">
-          <div class="coffee-machine-2d">
-            <div class="cm-led"></div>
-            <div class="cm-cup"></div>
+          <div class="desk">
+            <div class="desk-top"><strong>Виктор</strong><span class="live"></span></div>
+            <div class="muted">ҚМЖ • Times New Roman 12pt</div>
           </div>
-          <div style="text-align:left;">
-            <strong style="color:#fcd34d;font-size:11px;">КОФЕ-АЙМАҚ</strong>
-            <div style="font-size:10px;color:#fde68a;">Кофе машинасы</div>
+          <div class="desk">
+            <div class="desk-top"><strong>Медиа</strong><span class="live"></span></div>
+            <div class="muted">Презентация • Интерактив ойын</div>
           </div>
-        </div>
-
-        <div class="room-prop prop-studio">
-          <div class="studio-easel-2d">🎨</div>
-          <div style="text-align:left;">
-            <strong style="color:#e9d5ff;font-size:11px;">ДИЗАЙН СТУДИЯ</strong>
-            <div style="font-size:10px;color:#d8b4fe;">2D .pptx &amp; .html</div>
-          </div>
-        </div>
-
-        <div class="agent-sprite" id="sprite-diar" onclick="selectAgentDetails('diar')">
-          <div class="sprite-body" style="background:linear-gradient(135deg,#2563eb,#7c3aed);">Д</div>
-          <div class="sprite-name">Диар</div>
-          <div class="sprite-role">Офис басшысы</div>
-        </div>
-
-        <div class="agent-sprite" id="sprite-abdullah" onclick="selectAgentDetails('abdullah')">
-          <div class="sprite-body" style="background:linear-gradient(135deg,#059669,#0d9488);">А</div>
-          <div class="sprite-name">Абдуллах</div>
-          <div class="sprite-role">Тексеруші маман</div>
-        </div>
-
-        <div class="agent-sprite" id="sprite-doc" onclick="selectAgentDetails('doc')">
-          <div class="sprite-body" style="background:linear-gradient(135deg,#d97706,#ea580c);">В</div>
-          <div class="sprite-name">Виктор</div>
-          <div class="sprite-role">ҚМЖ &amp; Құжат</div>
-        </div>
-
-        <div class="agent-sprite" id="sprite-media" onclick="selectAgentDetails('media')">
-          <div class="sprite-body" style="background:linear-gradient(135deg,#db2777,#9333ea);">Ж</div>
-          <div class="sprite-name">Жандос</div>
-          <div class="sprite-role">Презентация &amp; Ойын</div>
-        </div>
-      </div>
-
-      <div class="agent-info-drawer" id="agent-info-drawer">
-        <div>
-          <div style="font-size:11px;color:var(--accent-2);text-transform:uppercase;font-weight:700;">Агент туралы мәлімет (басқанда жаңарады)</div>
-          <h3 id="detail-name" style="margin-top:4px;">Диар — Офис басшысы</h3>
-          <p id="detail-desc" style="color:var(--muted);font-size:13px;margin-top:4px;">
-            Офис жұмысын үйлестіреді, тапсырмаларды тиісті маманға бөледі және қорытынды есеп береді.
-          </p>
-        </div>
-        <div style="text-align:right;">
-          <span class="badge" id="detail-status">Күйі: Дайын</span>
-          <div id="detail-activity" style="font-size:12px;color:#cbd5e1;margin-top:6px;">Өз үстелінде (ПК)</div>
         </div>
       </div>
     </section>
 
     <section id="tab-tasks" class="content">
-      <div class="hero">
-        <div>
-          <h1>AI Тапсырмалар Орталығы</h1>
-          <p>Жандос тақырыпқа ең сай дизайнды өзі таңдап, әр слайдқа сурет пен безендіру қосып `.pptx` жасайды.</p>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2>Тапсырмалар тарихы</h2>
+          <button class="btn" onclick="uiSound('clear'); clearHistory()">Тарихты өшіру</button>
         </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin-bottom:12px;">Жаңа тапсырма тағайындау</h3>
-
-          <label>Тапсырма түрін таңдаңыз</label>
-          <div class="type-chips" id="type-chips">
-            <button type="button" class="chip active" data-type="Презентация">📊 Презентация (.pptx)</button>
-            <button type="button" class="chip" data-type="ҚМЖ">📄 ҚМЖ (.doc)</button>
-            <button type="button" class="chip" data-type="Ойын">🎮 Ойын (.html)</button>
-            <button type="button" class="chip" data-type="Құжат">📝 Құжат (.doc)</button>
-          </div>
-
-          <label for="task-title">Тақырыбы / Атауы</label>
-          <input id="task-title" type="text" placeholder="Мысалы: Табиғатты қорғау немесе Ньютон заңдары" />
-
-          <label for="task-agent">Жауапты маман</label>
-          <select id="task-agent">
-            <option value="auto">Автоматты таңдау (Диар бөледі)</option>
-            <option value="Жандос">Жандос — Ақылды Презентация және Ойын маманы</option>
-            <option value="Виктор">Виктор — ҚМЖ және Құжат маманы</option>
-            <option value="Диар">Диар — Офис басшысы</option>
-          </select>
-
-          <label for="task-desc">Толық талаптар (слайд саны, сынып, бағыт)</label>
-          <textarea id="task-desc" placeholder="Мысалы: 6 слайдтан тұратын көрнекі презентация, 7-сынып..."></textarea>
-
-          <button id="run-btn" class="btn btn-primary" style="width:100%;" onclick="runTask()">
-            ⚡ Ақылды дизайнмен жасау және Абдуллахқа тексерту
-          </button>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <h3 id="result-heading">Нәтиже</h3>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="slideshow-btn" class="btn btn-ppt" onclick="openSlideshow()" style="display:none;">
-                ▶️ Слайд-шоу
-              </button>
-              <button id="export-btn" class="btn btn-ok" onclick="exportCurrentResult()" disabled>
-                ⬇️ Дизайнды .pptx жүктеу
-              </button>
-              <button class="btn" onclick="copyResult()">Көшіру</button>
-            </div>
-          </div>
-
-          <div id="slides-view" class="slides-grid" style="display:none;"></div>
-          <div id="result-box" class="output-box">Орындалған материал осында көрінеді.</div>
-          <div id="review-box" class="review-box" style="display:none;"></div>
-        </div>
+        <div id="history-list" class="muted">Әзірге тапсырма жоқ.</div>
       </div>
     </section>
 
     <section id="tab-agents" class="content">
-      <div class="hero">
-        <div>
-          <h1>Офис командасы (4 агент)</h1>
-          <p>Әр агенттің рөлі нақты бекітілген.</p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>1. Диар — Офис басшысы</h3>
-          <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-            Тапсырмаларды бөледі, мамандардың жұмысын бақылайды және қорытындылайды.
-          </p>
-        </div>
-        <div class="card">
-          <h3>2. Абдуллах — Тексеруші маман</h3>
-          <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-            Әр презентацияны, ҚМЖ-ны, ойынды және құжатты тексеріп, нақты баға мен түзету береді.
-          </p>
-        </div>
-        <div class="card">
-          <h3>3. Виктор — ҚМЖ және Құжат маманы</h3>
-          <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-            Тек ҚМЖ немесе ресми құжат жазады, құжаттарды `.doc` форматына дайындайды.
-          </p>
-        </div>
-        <div class="card">
-          <h3>4. Жандос — Ақылды Презентация және Ойын маманы</h3>
-          <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-            Тақырыпқа ең сай түс схемасын өзі таңдап, көрнекі суреттермен безендірілген `.pptx` немесе `.html` ойын жасайды.
-          </p>
-        </div>
+      <div class="card">
+        <h2>Агенттер</h2>
+        <p class="muted" style="margin-top:8px;">Құжат экспорты кезінде ешқандай қосымша пікір блогы қосылмайды.</p>
       </div>
     </section>
-
-    <section id="tab-history" class="content">
-      <div class="hero">
-        <div>
-          <h1>Тапсырмалар тарихы</h1>
-          <p>Бұрын орындалған тапсырмалар мен Абдуллахтың тексеру қорытындылары.</p>
-        </div>
-        <button class="btn" onclick="clearHistory()">Тарихты тазарту</button>
-      </div>
-      <div id="history-container"></div>
-    </section>
-  </div>
-
-  <div id="slideshow-modal" class="slideshow-modal">
-    <div style="width:100%;max-width:900px;">
-      <div id="slideshow-stage" class="slideshow-stage"></div>
-      <div class="slideshow-controls">
-        <button class="btn" onclick="prevSlide()">← Алдыңғы слайд</button>
-        <div id="slide-counter" style="font-size:13px;color:var(--muted);">1 / 1</div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn" onclick="nextSlide()">Келесі слайд →</button>
-          <button class="btn btn-primary" onclick="closeSlideshow()">Жабу</button>
-        </div>
-      </div>
-    </div>
-  </div><script>
-    let selectedType = "Презентация";
-    let lastResult = null;
-    let parsedSlides = [];
-    let currentTheme = null;
-    let currentSlideIdx = 0;
-    let movementEnabled = true;
-    let selectedAgentKey = "diar";
-    let historyItems = JSON.parse(localStorage.getItem("ai_office_4_v7_history") || "[]");
-
-    const AGENTS_META = {
-      diar: {
-        name: "Диар — Офис басшысы",
-        role: "Үйлестіру және басқару",
-        desc: "Тапсырмаларды қабылдап, Виктор мен Жандосқа бағыттайды, Абдуллахтың тексеруінен кейін нәтижені қорытындылайды.",
-        deskRx: 0.22,
-        deskRy: 0.45,
-        status: "Дайын",
-        activity: "Өз үстелінде (ПК)"
-      },
-      abdullah: {
-        name: "Абдуллах — Тексеруші маман",
-        role: "Сапа бақылау бөлімі",
-        desc: "Әр дайындалған презентацияны, ҚМЖ-ны, ойынды немесе құжатты тексеріп, нақты түзету мен баға береді.",
-        deskRx: 0.78,
-        deskRy: 0.45,
-        status: "Дайын",
-        activity: "Өз үстелінде (ПК)"
-      },
-      doc: {
-        name: "Виктор — ҚМЖ және Құжат маманы",
-        role: "Әдістеме және құжаттама",
-        desc: "Қысқа мерзімді сабақ жоспарларын (ҚМЖ) және ресми құжаттарды құрылымдап жазып, .doc форматына дайындайды.",
-        deskRx: 0.32,
-        deskRy: 0.74,
-        status: "Дайын",
-        activity: "Өз үстелінде (ПК)"
-      },
-      media: {
-        name: "Жандос — Ақылды Презентация & Ойын маманы",
-        role: "Дизайн, слайд және ойын",
-        desc: "Тақырыпқа сай түстер мен көрнекі суреттерді өзі таңдап, безендірілген .pptx презентация және .html ойын жасайды.",
-        deskRx: 0.68,
-        deskRy: 0.74,
-        status: "Дайын",
-        activity: "Өз үстелінде (ПК)"
-      }
-    };
-
-    const agentRuntime = {
-      diar: { x: 180, y: 220, targetX: 180, targetY: 220, dwellUntil: 0 },
-      abdullah: { x: 520, y: 220, targetX: 520, targetY: 220, dwellUntil: 0 },
-      doc: { x: 250, y: 360, targetX: 250, targetY: 360, dwellUntil: 0 },
-      media: { x: 460, y: 360, targetX: 460, targetY: 360, dwellUntil: 0 }
-    };
-
-    function getSpotsForAgent(key, w, h) {
-      const m = AGENTS_META[key];
-      return [
-        { label: "Өз үстелі (ПК)", x: m.deskRx * w, y: m.deskRy * h },
-        { label: "Кофе машинасы жаны", x: 0.25 * w, y: h - 108 },
-        { label: "Дизайн студиясы жаны", x: 0.75 * w, y: h - 108 },
-        { label: "Интерактивті тақта алды", x: 0.5 * w, y: 112 }
-      ];
-    }
-
-    function clampToStage(x, y, w, h) {
-      const padX = 56;
-      const topBound = 98;
-      const botBound = Math.max(topBound + 90, h - 104);
-      return {
-        x: Math.max(padX, Math.min(w - padX, x)),
-        y: Math.max(topBound, Math.min(botBound, y))
-      };
-    }
-
-    function initAgentPositions() {
-      const stage = document.getElementById("cabinet-stage");
-      if (!stage) return;
-      const rect = stage.getBoundingClientRect();
-      const w = rect.width || 760;
-      const h = rect.height || 540;
-
-      Object.keys(agentRuntime).forEach(key => {
-        const m = AGENTS_META[key];
-        const pt = clampToStage(m.deskRx * w, m.deskRy * h, w, h);
-        agentRuntime[key].x = pt.x;
-        agentRuntime[key].y = pt.y;
-        agentRuntime[key].targetX = pt.x;
-        agentRuntime[key].targetY = pt.y;
-        agentRuntime[key].dwellUntil = Date.now() + 2500;
-        applySpritePosition(key, pt.x, pt.y);
-      });
-    }
-
-    function applySpritePosition(key, x, y) {
-      const el = document.getElementById("sprite-" + key);
-      if (el) {
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
-      }
-    }
-
-    function chooseNextSpot(key, w, h) {
-      const spots = getSpotsForAgent(key, w, h);
-      const chosen = spots[Math.floor(Math.random() * spots.length)];
-      let tx = chosen.x + (Math.random() * 24 - 12);
-      let ty = chosen.y + (Math.random() * 18 - 9);
-
-      for (const otherKey of Object.keys(agentRuntime)) {
-        if (otherKey === key) continue;
-        const o = agentRuntime[otherKey];
-        if (Math.hypot(tx - o.x, ty - o.y) < 110 || Math.hypot(tx - o.targetX, ty - o.targetY) < 110) {
-          tx = Math.max(70, Math.min(w - 70, tx + (tx < w / 2 ? 85 : -85)));
-        }
-      }
-
-      const clamped = clampToStage(tx, ty, w, h);
-      agentRuntime[key].targetX = clamped.x;
-      agentRuntime[key].targetY = clamped.y;
-      AGENTS_META[key].activity = chosen.label;
-      if (selectedAgentKey === key) updateAgentDetailPanel(key);
-    }
-
-    function stepAgents() {
-      const stage = document.getElementById("cabinet-stage");
-      const tabVisible = document.getElementById("tab-office2d")?.classList.contains("active");
-      const now = Date.now();
-
-      if (stage && tabVisible && movementEnabled) {
-        const rect = stage.getBoundingClientRect();
-        const w = rect.width || 760;
-        const h = rect.height || 540;
-        const keys = Object.keys(agentRuntime);
-        const minSep = 96;
-
-        for (const key of keys) {
-          const st = agentRuntime[key];
-          const dx = st.targetX - st.x;
-          const dy = st.targetY - st.y;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < 8) {
-            if (!st.dwellUntil) {
-              st.dwellUntil = now + 2200 + Math.random() * 1800;
-            } else if (now >= st.dwellUntil) {
-              st.dwellUntil = 0;
-              chooseNextSpot(key, w, h);
-            }
-          } else {
-            const speed = 0.78;
-            st.x += (dx / dist) * speed;
-            st.y += (dy / dist) * speed;
-          }
-
-          for (const otherKey of keys) {
-            if (otherKey === key) continue;
-            const o = agentRuntime[otherKey];
-            const ox = st.x - o.x;
-            const oy = st.y - o.y;
-            const oDist = Math.hypot(ox, oy);
-            if (oDist > 0.1 && oDist < minSep) {
-              const push = (minSep - oDist) * 0.08;
-              st.x += (ox / oDist) * push;
-              st.y += (oy / oDist) * push;
-            }
-          }
-
-          const clamped = clampToStage(st.x, st.y, w, h);
-          st.x = clamped.x;
-          st.y = clamped.y;
-          applySpritePosition(key, st.x, st.y);
-        }
-      }
-      requestAnimationFrame(stepAgents);
-    }
-
-    function toggleMovement() {
-      movementEnabled = !movementEnabled;
-      const btn = document.getElementById("move-toggle-btn");
-      if (btn) {
-        btn.textContent = movementEnabled ? "🚶 Қозғалыс: Қосулы" : "⏸️ Қозғалыс: Тоқтаулы";
-      }
-    }
-
-    function returnAgentsHome() {
-      initAgentPositions();
-      Object.keys(AGENTS_META).forEach(k => {
-        AGENTS_META[k].activity = "Өз үстелінде (ПК)";
-      });
-      updateAgentDetailPanel(selectedAgentKey);
-    }
-
-    function selectAgentDetails(key) {
-      selectedAgentKey = key;
-      updateAgentDetailPanel(key);
-    }
-
-    function updateAgentDetailPanel(key) {
-      const m = AGENTS_META[key];
-      if (!m) return;
-      document.getElementById("detail-name").textContent = m.name;
-      document.getElementById("detail-desc").textContent = m.desc;
-      document.getElementById("detail-status").textContent = `Күйі: ${m.status}`;
-      document.getElementById("detail-activity").textContent = m.activity;
-    }
-
-    document.querySelectorAll("#type-chips .chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#type-chips .chip").forEach(c => c.classList.remove("active"));
-        btn.classList.add("active");
-        selectedType = btn.dataset.type;
-        updateExportButtonLabel();
-      });
-    });
-
-    function updateExportButtonLabel() {
-      const exportBtn = document.getElementById("export-btn");
-      if (selectedType === "Презентация") {
-        exportBtn.textContent = "⬇️ Дизайнды .pptx жүктеу";
-      } else if (selectedType === "Ойын") {
-        exportBtn.textContent = "⬇️ Ойынды жүктеу (.html)";
-      } else {
-        exportBtn.textContent = "⬇️ Құжатты жүктеу (.doc)";
-      }
-    }
-    updateExportButtonLabel();
-
-    function switchTab(tabName, el) {
-      document.querySelectorAll(".content").forEach(s => s.classList.remove("active"));
-      document.getElementById("tab-" + tabName).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      if (el) el.classList.add("active");
-      const titles = {
-        dashboard: "Басты панель",
-        office2d: "2D ИИ офисі",
-        tasks: "AI тапсырмалар",
-        agents: "Агенттер (4)",
-        history: "Тапсырмалар тарихы"
-      };
-      document.getElementById("breadcrumb").textContent = "AI ОФИС / " + (titles[tabName] || tabName);
-      if (tabName === "office2d") {
-        setTimeout(() => {
-          initAgentPositions();
-          updateAgentDetailPanel(selectedAgentKey);
-        }, 40);
-      }
-    }
-
-    function openTabByName(name) {
-      const idxMap = { dashboard: 0, office2d: 1, tasks: 2, agents: 3, history: 4 };
-      const btns = document.querySelectorAll(".nav-btn");
-      switchTab(name, btns[idxMap[name]]);
-    }
-
-    function setAgentState(key, statusText, activityText) {
-      if (AGENTS_META[key]) {
-        AGENTS_META[key].status = statusText;
-        if (activityText) AGENTS_META[key].activity = activityText;
-        if (selectedAgentKey === key) updateAgentDetailPanel(key);
-      }
-    }
-
-    function pickWorker(type, chosen) {
-      if (chosen && chosen !== "auto") return chosen;
-      if (type === "Презентация" || type === "Ойын") return "Жандос";
-      if (type === "ҚМЖ" || type === "Құжат") return "Виктор";
-      return "Диар";
-    }
-
-    function pickSmartTheme(title, desc) {
-      const text = `${title || ""} ${desc || ""}`.toLowerCase();
-      if (/табиғат|экология|орман|жануар|өсімдік|биология|география|су|жер|ауа/.test(text)) {
-        return {
-          name: "Эко-Жасыл",
-          bgHex: "0F2E24",
-          cardHex: "194537",
-          accentHex: "34D399",
-          textHex: "F0FDF4",
-          subHex: "A7F3D0",
-          cssBg: "linear-gradient(135deg, #0d2b22, #153e32)",
-          fg: "#f0fdf4",
-          accentCss: "#34d399",
-          kind: "nature"
-        };
-      }
-      if (/физика|химия|математика|информатика|ғылым|техника|ғарыш|энергия|ток|атом/.test(text)) {
-        return {
-          name: "Ғылым-Неон",
-          bgHex: "0B1936",
-          cardHex: "132954",
-          accentHex: "38BDF8",
-          textHex: "F0F9FF",
-          subHex: "BAE6FD",
-          cssBg: "linear-gradient(135deg, #0b1936, #132954)",
-          fg: "#f0f9ff",
-          accentCss: "#38bdf8",
-          kind: "science"
-        };
-      }
-      if (/тарих|әдебиет|мәдениет|қазақ|хандық|батыр|ұлт|тіл|руханият/.test(text)) {
-        return {
-          name: "Алтын-Классика",
-          bgHex: "2A1B12",
-          cardHex: "3E281B",
-          accentHex: "FBBF24",
-          textHex: "FFFBEB",
-          subHex: "FDE68A",
-          cssBg: "linear-gradient(135deg, #2a1b12, #3e281b)",
-          fg: "#fffbeb",
-          accentCss: "#fbbf24",
-          kind: "heritage"
-        };
-      }
-      return {
-        name: "Премиум-Индиго",
-        bgHex: "111836",
-        cardHex: "1B2652",
-        accentHex: "818CF8",
-        textHex: "EEF2FF",
-        subHex: "C7D2FE",
-        cssBg: "linear-gradient(135deg, #111836, #1b2652)",
-        fg: "#eef2ff",
-        accentCss: "#818cf8",
-        kind: "modern"
-      };
-    }
-
-    function buildIllustrationSvg(kind, accentCss, idx) {
-      if (kind === "nature" || idx % 4 === 0) {
-        return `<svg viewBox="0 0 180 120" width="170" height="115" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="135" cy="30" r="16" fill="${accentCss}" opacity="0.35"/>
-          <path d="M20 98 Q90 65 160 98 L160 112 L20 112 Z" fill="${accentCss}" opacity="0.25"/>
-          <rect x="74" y="64" width="10" height="34" rx="4" fill="#d97706"/>
-          <circle cx="79" cy="52" r="22" fill="${accentCss}"/>
-          <circle cx="62" cy="58" r="15" fill="${accentCss}" opacity="0.8"/>
-          <circle cx="96" cy="58" r="15" fill="${accentCss}" opacity="0.8"/>
-        </svg>`;
-      }
-      if (kind === "science" || idx % 4 === 1) {
-        return `<svg viewBox="0 0 180 120" width="170" height="115" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="90" cy="60" rx="54" ry="20" transform="rotate(-25 90 60)" fill="none" stroke="${accentCss}" stroke-width="3"/>
-          <ellipse cx="90" cy="60" rx="54" ry="20" transform="rotate(25 90 60)" fill="none" stroke="${accentCss}" stroke-width="3" opacity="0.7"/>
-          <circle cx="90" cy="60" r="10" fill="${accentCss}"/>
-        </svg>`;
-      }
-      if (kind === "heritage" || idx % 4 === 2) {
-        return `<svg viewBox="0 0 180 120" width="170" height="115" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="90,16 104,45 136,49 112,71 118,103 90,87 62,103 68,71 44,49 76,45" fill="${accentCss}" opacity="0.85"/>
-        </svg>`;
-      }
-      return `<svg viewBox="0 0 180 120" width="170" height="115" xmlns="http://www.w3.org/2000/svg">
-        <rect x="25" y="24" width="130" height="72" rx="10" fill="none" stroke="${accentCss}" stroke-width="3"/>
-        <rect x="40" y="72" width="16" height="14" fill="${accentCss}" opacity="0.5"/>
-        <rect x="66" y="56" width="16" height="30" fill="${accentCss}" opacity="0.75"/>
-        <rect x="92" y="42" width="16" height="44" fill="${accentCss}"/>
-      </svg>`;
-    }
-
-    function svgToPngDataUrl(svgString, width = 420, height = 280) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          URL.revokeObjectURL(url);
-          resolve(canvas.toDataURL("image/png"));
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          resolve(null);
-        };
-        img.src = url;
-      });
-    }
-
-    function dataUrlToBytes(dataUrl) {
-      const base64 = dataUrl.split(",")[1] || "";
-      const binary = atob(base64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return bytes;
-    }
-
-    function parseSlidesFromText(text, fallbackTitle) {
-      const clean = text
-        .replace(/\*\*/g, "")
-        .replace(/^#+\s*/gm, "")
-        .replace(/көрнекілік:\s*көрнекілік:\s*/gi, "Көрнекілік: ");
-      const blocks = clean.split(/(?=\d+-слайд\s*:|\d+-слайд\s*—|\d+-слайд\s*-|Слайд\s*\d+\s*:)/i);
-      const slides = [];
-
-      for (const raw of blocks) {
-        const chunk = raw.trim();
-        if (!chunk) continue;
-        const lines = chunk.split("\n").map(l => l.trim()).filter(Boolean);
-        const firstLine = lines[0] || fallbackTitle;
-        const bullets = [];
-        let visual = "";
-
-        for (let i = 1; i < lines.length; i++) {
-          const line = lines[i].replace(/^[-•*]\s*/, "").replace(/^көрнекілік:\s*көрнекілік:\s*/i, "Көрнекілік: ");
-          if (/^көрнекілік|^сурет|^дизайн|^визуал/i.test(line)) {
-            visual = line.replace(/^көрнекілік:\s*/i, "");
-          } else {
-            bullets.push(line);
-          }
-        }
-
-        if (bullets.length || /слайд/i.test(firstLine)) {
-          slides.push({
-            heading: firstLine,
-            bullets: bullets.length ? bullets : [fallbackTitle],
-            visual: visual || "Тақырыпқа сай көрнекі иллюстрация"
-          });
-        }
-      }
-
-      if (!slides.length) {
-        const lines = clean.split("\n").map(l => l.trim()).filter(Boolean);
-        slides.push({
-          heading: `1-слайд: ${fallbackTitle}`,
-          bullets: lines.slice(0, 5),
-          visual: "Тақырыпқа сай көрнекі иллюстрация"
-        });
-      }
-      return slides;
-    }
-
-    function renderSlidesCards(slides, theme) {
-      const container = document.getElementById("slides-view");
-      container.innerHTML = slides.map((s, idx) => `
-        <div class="slide-card" style="background:${theme.cssBg};color:${theme.fg};">
-          <div>
-            <div class="slide-num" style="color:${theme.accentCss};">Слайд ${idx + 1} • ${escapeHtml(theme.name)}</div>
-            <div class="slide-title">${escapeHtml(s.heading)}</div>
-            <ul class="slide-bullets">
-              ${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}
-            </ul>
-          </div>
-          <div class="slide-art-box">
-            ${buildIllustrationSvg(theme.kind, theme.accentCss, idx)}
-            <div class="slide-visual-cap">${escapeHtml(s.visual)}</div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function openSlideshow() {
-      if (!parsedSlides.length || !currentTheme) return;
-      currentSlideIdx = 0;
-      renderSlideshowStage();
-      document.getElementById("slideshow-modal").classList.add("open");
-    }
-
-    function closeSlideshow() {
-      document.getElementById("slideshow-modal").classList.remove("open");
-    }
-
-    function renderSlideshowStage() {
-      const s = parsedSlides[currentSlideIdx];
-      const stage = document.getElementById("slideshow-stage");
-      stage.style.background = currentTheme.cssBg;
-      stage.style.color = currentTheme.fg;
-      document.getElementById("slide-counter").textContent = `${currentSlideIdx + 1} / ${parsedSlides.length}`;
-      stage.innerHTML = `
-        <div>
-          <div class="slide-num" style="font-size:13px;color:${currentTheme.accentCss};">СЛАЙД ${currentSlideIdx + 1}</div>
-          <h2 style="font-size:26px;margin-top:6px;">${escapeHtml(s.heading)}</h2>
-          <ul style="margin-top:18px;padding-left:24px;font-size:17px;line-height:1.7;">
-            ${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}
-          </ul>
-        </div>
-        <div class="slide-art-box" style="padding:18px;">
-          ${buildIllustrationSvg(currentTheme.kind, currentTheme.accentCss, currentSlideIdx)}
-          <div class="slide-visual-cap" style="font-size:13px;margin-top:8px;">${escapeHtml(s.visual)}</div>
-        </div>
-      `;
-    }
-
-    function nextSlide() {
-      if (currentSlideIdx < parsedSlides.length - 1) {
-        currentSlideIdx++;
-        renderSlideshowStage();
-      }
-    }
-
-    function prevSlide() {
-      if (currentSlideIdx > 0) {
-        currentSlideIdx--;
-        renderSlideshowStage();
-      }
-    }
-
-    async function createDesignedPptxBlob(slides, theme) {
-      const enc = new TextEncoder();
-      const files = [];
-      const slideImages = [];
-
-      for (let i = 0; i < slides.length; i++) {
-        const svg = buildIllustrationSvg(theme.kind, theme.accentCss, i);
-        const pngUrl = await svgToPngDataUrl(svg, 420, 280);
-        slideImages.push(pngUrl ? dataUrlToBytes(pngUrl) : null);
-      }
-
-      const escapeXml = str => String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-
-      files.push({
-        name: "[Content_Types].xml",
-        data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Default Extension="png" ContentType="image/png"/>
-  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
-  ${slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("\n  ")}
-</Types>`)
-      });
-
-      files.push({
-        name: "_rels/.rels",
-        data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
-</Relationships>`)
-      });
-
-      files.push({
-        name: "ppt/presentation.xml",
-        data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <p:sldIdLst>
-    ${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 1}"/>`).join("\n    ")}
-  </p:sldIdLst>
-  <p:sldSz cx="12192000" cy="6858000"/>
-</p:presentation>`)
-      });
-
-      files.push({
-        name: "ppt/_rels/presentation.xml.rels",
-        data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  ${slides.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${i + 1}.xml"/>`).join("\n  ")}
-</Relationships>`)
-      });
-
-      slides.forEach((s, i) => {
-        const hasImg = Boolean(slideImages[i]);
-        if (hasImg) {
-          files.push({
-            name: `ppt/media/image${i + 1}.png`,
-            data: slideImages[i]
-          });
-          files.push({
-            name: `ppt/slides/_rels/slide${i + 1}.xml.rels`,
-            data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${i + 1}.png"/>
-</Relationships>`)
-          });
-        }
-
-        const bulletParas = s.bullets.slice(0, 5).map(b => `
-          <a:p>
-            <a:pPr marL="228600" indent="-228600"/>
-            <a:r>
-              <a:rPr lang="kk-KZ" sz="1700"><a:solidFill><a:srgbClr val="${theme.textHex}"/></a:solidFill></a:rPr>
-              <a:t>• ${escapeXml(b.slice(0, 140))}</a:t>
-            </a:r>
-          </a:p>`).join("");
-
-        const picXml = hasImg ? `
-        <p:pic>
-          <p:nvPicPr>
-            <p:cNvPr id="4" name="Illustration ${i + 1}"/>
-            <p:cNvPicPr/>
-            <p:nvPr/>
-          </p:nvPicPr>
-          <p:blipFill>
-            <a:blip r:embed="rImg1"/>
-            <a:stretch><a:fillRect/></a:stretch>
-          </p:blipFill>
-          <p:spPr>
-            <a:xfrm><a:off x="7772400" y="1600200"/><a:ext cx="3657600" cy="2438400"/></a:xfrm>
-            <a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom>
-          </p:spPr>
-        </p:pic>
-        <p:sp>
-          <p:nvSpPr><p:cNvPr id="5" name="Caption"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
-          <p:spPr><a:xfrm><a:off x="7772400" y="4160520"/><a:ext cx="3657600" cy="1143000"/></a:xfrm></p:spPr>
-          <p:txBody>
-            <a:bodyPr wrap="square"/>
-            <a:lstStyle/>
-            <a:p>
-              <a:r>
-                <a:rPr lang="kk-KZ" sz="1300" i="1"><a:solidFill><a:srgbClr val="${theme.subHex}"/></a:solidFill></a:rPr>
-                <a:t>${escapeXml(s.visual.slice(0, 120))}</a:t>
-              </a:r>
-            </a:p>
-          </p:txBody>
-        </p:sp>` : "";
-
-        files.push({
-          name: `ppt/slides/slide${i + 1}.xml`,
-          data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <p:cSld>
-    <p:bg>
-      <p:bgPr>
-        <a:solidFill><a:srgbClr val="${theme.bgHex}"/></a:solidFill>
-        <a:effectLst/>
-      </p:bgPr>
-    </p:bg>
-    <p:spTree>
-      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
-      <p:grpSpPr/>
-      <p:sp>
-        <p:nvSpPr><p:cNvPr id="2" name="TitleBar"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
-        <p:spPr>
-          <a:xfrm><a:off x="571500" y="457200"/><a:ext cx="11049000" cy="800100"/></a:xfrm>
-          <a:solidFill><a:srgbClr val="${theme.cardHex}"/></a:solidFill>
-        </p:spPr>
-        <p:txBody>
-          <a:bodyPr anchor="ctr"/>
-          <a:lstStyle/>
-          <a:p>
-            <a:r>
-              <a:rPr lang="kk-KZ" sz="2200" b="1"><a:solidFill><a:srgbClr val="${theme.accentHex}"/></a:solidFill></a:rPr>
-              <a:t>  ${escapeXml(s.heading.slice(0, 90))}</a:t>
-            </a:r>
-          </a:p>
-        </p:txBody>
-      </p:sp>
-      <p:sp>
-        <p:nvSpPr><p:cNvPr id="3" name="Bullets"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
-        <p:spPr>
-          <a:xfrm><a:off x="571500" y="1524000"/><a:ext cx="6858000" cy="4572000"/></a:xfrm>
-          <a:solidFill><a:srgbClr val="${theme.cardHex}"/></a:solidFill>
-        </p:spPr>
-        <p:txBody>
-          <a:bodyPr wrap="square"/>
-          <a:lstStyle/>
-          ${bulletParas}
-        </p:txBody>
-      </p:sp>
-      ${picXml}
-    </p:spTree>
-  </p:cSld>
-</p:sld>`)
-        });
-      });
-
-      return buildZipBlob(files);
-    }
-
-    function crc32(bytes) {
-      let c = -1;
-      for (let i = 0; i < bytes.length; i++) {
-        c = (c >>> 8) ^ crcTable[(c ^ bytes[i]) & 0xff];
-      }
-      return (c ^ -1) >>> 0;
-    }
-    const crcTable = (() => {
-      const t = new Uint32Array(256);
-      for (let n = 0; n < 256; n++) {
-        let c = n;
-        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-        t[n] = c >>> 0;
-      }
-      return t;
-    })();
-
-    function buildZipBlob(entries) {
-      const enc = new TextEncoder();
-      const localParts = [];
-      const centralParts = [];
-      let offset = 0;
-
-      for (const entry of entries) {
-        const nameBytes = enc.encode(entry.name);
-        const dataBytes = entry.data;
-        const crc = crc32(dataBytes);
-
-        const lh = new Uint8Array(30 + nameBytes.length);
-        const lv = new DataView(lh.buffer);
-        lv.setUint32(0, 0x04034b50, true);
-        lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0x0800, true);
-        lv.setUint16(8, 0, true);
-        lv.setUint32(14, crc, true);
-        lv.setUint32(18, dataBytes.length, true);
-        lv.setUint32(22, dataBytes.length, true);
-        lv.setUint16(26, nameBytes.length, true);
-        lh.set(nameBytes, 30);
-
-        localParts.push(lh, dataBytes);
-
-        const ch = new Uint8Array(46 + nameBytes.length);
-        const cv = new DataView(ch.buffer);
-        cv.setUint32(0, 0x02014b50, true);
-        cv.setUint16(4, 20, true);
-        cv.setUint16(6, 20, true);
-        cv.setUint16(8, 0x0800, true);
-        cv.setUint32(16, crc, true);
-        cv.setUint32(20, dataBytes.length, true);
-        cv.setUint32(24, dataBytes.length, true);
-        cv.setUint16(28, nameBytes.length, true);
-        cv.setUint32(42, offset, true);
-        ch.set(nameBytes, 46);
-        centralParts.push(ch);
-
-        offset += lh.length + dataBytes.length;
-      }
-
-      const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
-      const eocd = new Uint8Array(22);
-      const ev = new DataView(eocd.buffer);
-      ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(8, entries.length, true);
-      ev.setUint16(10, entries.length, true);
-      ev.setUint32(12, centralSize, true);
-      ev.setUint32(16, offset, true);
-
-      return new Blob([...localParts, ...centralParts, eocd], {
-        type: "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-      });
-    }
-
-    function buildPlayableGameHtml(title, topic, rawText) {
-      const safeTitle = escapeHtml(title || topic || "Интерактивті Ойын");
-      const safeTopic = escapeHtml(topic || title || "Сабақ тақырыбы");
-      const safeNotes = escapeHtml((rawText || "").slice(0, 1200));
-      return `<!DOCTYPE html>
-<html lang="kk">
-<head>
-  <meta charset="UTF-8" />
-  <title>${safeTitle} — Ойын</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 30px; }
-    .box { max-width: 720px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 14px; }
-    button { padding: 10px 16px; border-radius: 8px; border: 0; background: #2563eb; color: #fff; cursor: pointer; margin-top: 10px; }
-    pre { white-space: pre-wrap; background: #0f172a; padding: 14px; border-radius: 10px; margin-top: 16px; font-size: 13px; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <h1>🎮 ${safeTitle}</h1>
-    <p>Тақырып: <strong>${safeTopic}</strong></p>
-    <p>Ұпай: <span id="score">0</span></p>
-    <button onclick="addScore()">Дұрыс жауап (+10 ұпай)</button>
-    <pre>${safeNotes}</pre>
-  </div>
-  <script>
-    let score = 0;
-    function addScore() {
-      score += 10;
-      document.getElementById("score").textContent = score;
-    }
-  <\/script>
-</body>
-</html>`;
-    }
-
-    function buildStrictPrompt(type, title, desc, worker, themeName) {
-      const t = title || "Тақырып көрсетілмеген";
-      const d = desc || "Нақты әрі сапалы дайында.";
-
-      if (type === "Презентация") {
-        return `
-Сен Жандос — ақылды презентация дизайнерісің. Таңдалған дизайн стилі: ${themeName}.
-ҚМЖ немесе құжат ЖАЗБА! Тек әдемі көрнекі слайд-презентация дайында.
-Тақырыбы: ${t}
-Талаптар: ${d}
-
-Форматты қатаң сақта (әрі "Көрнекілік:" сөзін бір рет қана жаз):
-1-слайд: [Слайд тақырыбы]
-- [Қысқа әрі нақты тезис 1]
-- [Қысқа әрі нақты тезис 2]
-Көрнекілік: [Слайдта қандай сурет/графика бейнеленетіні]
-
-2-слайд: [Слайд тақырыбы]
-... (кемінде 5-6 слайд).
-
-Соңында бөлек жолмен "---АБДУЛЛАХ_ТЕКСЕРУІ---" деп жазып, тексеруші Абдуллахтың презентация дизайны мен мазмұнына бағасы мен түзетуін жаз.`.trim();
-      }
-
-      if (type === "ҚМЖ") {
-        return `
-Сен Виктор — ҚМЖ маманысың. Презентация немесе ойын ЖАЗБА! Тек Қысқа мерзімді сабақ жоспарын (ҚМЖ) жаз.
-Тақырыбы: ${t}
-Талаптар: ${d}
-
-Құрылымы:
-- Сабақтың тақырыбы мен мақсаты
-- Сабақ барысы (кезеңдері, уақыты, мұғалім мен оқушы әрекеті)
-- Бағалау критерийлері мен дескрипторлар
-
-Соңында бөлек жолмен "---АБДУЛЛАХ_ТЕКСЕРУІ---" деп жазып, тексеруші Абдуллахтың ҚМЖ-ға тексеру қорытындысы мен бағасын жаз.`.trim();
-      }
-
-      if (type === "Ойын") {
-        return `
-Сен Жандос — ойын құрастырушысың. Тек интерактивті сабақ ойынының сценарийі мен сұрақтарын жаз.
-Тақырыбы: ${t}
-Талаптар: ${d}
-
-Құрылымы:
-- Ойын атауы және мақсаты
-- Ойын ережесі мен ұпай жүйесі
-- Деңгейлер / сұрақтар мен жауаптары
-
-Соңында бөлек жолмен "---АБДУЛЛАХ_ТЕКСЕРУІ---" деп жазып, тексеруші Абдуллахтың ойынға тексеру қорытындысы мен бағасын жаз.`.trim();
-      }
-
-      return `
-Сен Виктор — құжат маманысың. Тек ресми құжат мәтінін (кіріспе, негізгі бөлім, қорытынды) жаз.
-Тақырыбы: ${t}
-Талаптар: ${d}
-
-Соңында бөлек жолмен "---АБДУЛЛАХ_ТЕКСЕРУІ---" деп жазып, тексеруші Абдуллахтың құжатқа тексеру қорытындысы мен бағасын жаз.`.trim();
-    }
-
-    async function runTask() {
-      const title = document.getElementById("task-title").value.trim();
-      const desc = document.getElementById("task-desc").value.trim();
-      const chosenAgent = document.getElementById("task-agent").value;
-      const worker = pickWorker(selectedType, chosenAgent);
-      const smartTheme = pickSmartTheme(title, desc);
-
-      if (!title && !desc) {
-        alert("Тапсырманың тақырыбын немесе сипаттамасын жазыңыз.");
-        return;
-      }
-
-      const btn = document.getElementById("run-btn");
-      btn.disabled = true;
-      btn.textContent = "⏳ Жандос дизайн мен сурет таңдап, Абдуллах тексеруде...";
-
-      setAgentState("diar", "Үйлестіруде", `«${title || selectedType}» тапсырмасын бөлді`);
-      if (worker === "Виктор") {
-        setAgentState("doc", "Жұмыс үстінде", `Виктор ${selectedType} дайындауда`);
-      } else if (worker === "Жандос") {
-        setAgentState("media", "Дизайн жасауда", `Жандос «${smartTheme.name}» стилін жасауда`);
-      }
-      setAgentState("abdullah", "Тексеруде", "Сапасын тексеріп жатыр");
-
-      const prompt = buildStrictPrompt(selectedType, title, desc, worker, smartTheme.name);
-
-      let fullText = "";
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, message: prompt, taskType: selectedType, worker })
-        });
-        const data = await res.json();
-        fullText = data.reply || data.text || data.answer || data.message || "";
-      } catch (err) {
-        fullText = `Қате: ${err.message}\n---АБДУЛЛАХ_ТЕКСЕРУІ---\nБайланыс қатесіне байланысты тексеру тоқтатылды.`;
-      }
-
-      const parts = fullText.split("---АБДУЛЛАХ_ТЕКСЕРУІ---");
-      const mainBody = (parts[0] || fullText).trim();
-      const reviewBody = (parts[1] || "Абдуллах тексерді: Материал тапсырма түріне сай қаралды.").trim();
-
-      document.getElementById("result-heading").textContent = `${selectedType} — ${title || "Нәтиже"} (${worker} • ${smartTheme.name})`;
-
-      const slidesView = document.getElementById("slides-view");
-      const resultBox = document.getElementById("result-box");
-      const slideshowBtn = document.getElementById("slideshow-btn");
-
-      if (selectedType === "Презентация") {
-        parsedSlides = parseSlidesFromText(mainBody, title || "Презентация");
-        currentTheme = smartTheme;
-        renderSlidesCards(parsedSlides, currentTheme);
-        slidesView.style.display = "flex";
-        resultBox.style.display = "none";
-        slideshowBtn.style.display = "inline-block";
-      } else {
-        parsedSlides = [];
-        currentTheme = null;
-        slidesView.style.display = "none";
-        resultBox.style.display = "block";
-        resultBox.textContent = mainBody;
-        slideshowBtn.style.display = "none";
-      }
-
-      const revEl = document.getElementById("review-box");
-      revEl.style.display = "block";
-      revEl.innerHTML = `<strong>🔍 Абдуллах (Тексеруші маман) қорытындысы:</strong><br><div style="margin-top:6px;white-space:pre-wrap;">${escapeHtml(reviewBody)}</div>`;
-
-      document.getElementById("export-btn").disabled = false;
-
-      lastResult = {
-        id: Date.now(),
-        type: selectedType,
-        title: title || `${selectedType} тапсырмасы`,
-        worker,
-        theme: smartTheme,
-        body: mainBody,
-        slides: parsedSlides,
-        review: reviewBody,
-        date: new Date().toLocaleString("kk-KZ")
-      };
-
-      historyItems.unshift(lastResult);
-      localStorage.setItem("ai_office_4_v7_history", JSON.stringify(historyItems.slice(0, 40)));
-      renderStatsAndHistory();
-
-      setAgentState("diar", "Дайын", "Нәтижені қабылдады");
-      setAgentState("abdullah", "Тексерілді", `«${lastResult.title}» тексерілді`);
-      setAgentState("doc", "Дайын", "Келесі тапсырмаға дайын");
-      setAgentState("media", "Дайын", `${smartTheme.name} дизайнымен дайындады`);
-
-      btn.disabled = false;
-      btn.textContent = "⚡ Ақылды дизайнмен жасау және Абдуллахқа тексерту";
-    }
-
-    async function exportCurrentResult() {
-      if (!lastResult) return;
-      const slug = (lastResult.title || "material")
-        .replace(/[^\wа-яА-ЯёЁәіңғүұқөһӘІҢҒҮҰҚӨҺ\s-]/g, "")
-        .trim()
-        .replace(/\s+/g, "_") || "material";
-
-      if (lastResult.type === "Презентация") {
-        const slidesToExport = lastResult.slides && lastResult.slides.length
-          ? lastResult.slides
-          : parseSlidesFromText(lastResult.body, lastResult.title);
-        const themeToUse = lastResult.theme || pickSmartTheme(lastResult.title, lastResult.body);
-        const pptxBlob = await createDesignedPptxBlob(slidesToExport, themeToUse);
-        downloadBlob(pptxBlob, `${slug}_design.pptx`);
-        return;
-      }
-
-      if (lastResult.type === "Ойын") {
-        const htmlContent = buildPlayableGameHtml(lastResult.title, lastResult.type, lastResult.body);
-        downloadBlob(new Blob([htmlContent], { type: "text/html;charset=utf-8" }), `${slug}_oyyn.html`);
-        return;
-      }
-const esc = (str = "") =>
-    String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-
-  const cleanBody = String(lastResult.body || "")
-    .split(/Абдуллахтың тексеру пікірі|Тексеруші Абдуллахтың/i)[0]
-    .replace(/\r\n/g, "\n")
-    .trim();
-
-  const bodyParagraphs = cleanBody
-    .split("\n")
-    .map((line) => {
-      const t = line.trim();
-      if (!t) {
-        return `<p style="margin:0 0 6pt 0;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';"><font face="Times New Roman" size="3">&nbsp;</font></p>`;
-      }
-      return `<p style="margin:0 0 6pt 0;line-height:1.35;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';"><font face="Times New Roman" size="3" color="#000000">${esc(t)}</font></p>`;
-    })
-    .join("");
-
-  const metaLine = `<b>Түрі:</b> ${esc(lastResult.type || "ҚМЖ")} | <b>Орындаушы:</b> ${esc(lastResult.worker || "Виктор")} | <b>Күні:</b> ${esc(lastResult.date || new Date().toLocaleString("kk-KZ"))}`;
-
-  const docHtml = `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-  <meta charset="utf-8">
-  <title>${esc(lastResult.title || "ҚМЖ")}</title>
-  <style>
-    @page { size: A4; margin: 20mm; }
-    body, p, div, span, td, th, li, h1, h2, h3, pre {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 12pt;
-      color: #000000;
-      mso-ascii-font-family: "Times New Roman";
-      mso-hansi-font-family: "Times New Roman";
-      mso-bidi-font-family: "Times New Roman";
-    }
-  </style>
-</head>
-<body>
-  <div class="WordSection1">
-    <p style="margin:0 0 6pt 0;"><font face="Times New Roman" size="3" color="#000000"><b>${esc(lastResult.title || "ҚМЖ")}</b></font></p>
-    <p style="margin:0 0 10pt 0;"><font face="Times New Roman" size="3" color="#000000">${metaLine}</font></p>
-    <hr style="border:none;border-top:1px solid #94a3b8;margin:0 0 12pt 0;">
-    ${bodyParagraphs}
-  </div>
-</body>
-</html>`;
-
-  const docBlob = new Blob(["\ufeff", docHtml], {
-    type: "application/msword;charset=utf-8"
-  });
-  downloadBlob(docBlob, `${slug}_${lastResult.type || "ҚМЖ"}.doc`);
-  
-    }
-
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function copyResult() {
-      if (!lastResult) return;
-      navigator.clipboard.writeText(`${lastResult.body}\n\n[Абдуллах тексеруі]\n${lastResult.review}`);
-      alert("Нәтиже көшірілді!");
-    }
-
-    function escapeHtml(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function renderStatsAndHistory() {
-      document.getElementById("stat-total").textContent = String(historyItems.length);
-      document.getElementById("stat-checked").textContent = String(historyItems.length);
-
-      const recentEl = document.getElementById("recent-list");
-      const histEl = document.getElementById("history-container");
-
-      if (!historyItems.length) {
-        recentEl.innerHTML = "Әзірге тапсырма берілмеген.";
-        histEl.innerHTML = `<div class="card" style="color:var(--muted);">Тарих бос.</div>`;
-        return;
-      }
-
-      recentEl.innerHTML = historyItems.slice(0, 3).map(item => `
-        <div class="history-item">
-          <div class="history-top">
-            <strong>${escapeHtml(item.title)}</strong>
-            <span class="badge">${escapeHtml(item.type)} • ${escapeHtml(item.worker)}</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);">${escapeHtml(item.date)}</div>
-        </div>
-      `).join("");
-
-      histEl.innerHTML = historyItems.map(item => `
-        <div class="history-item">
-          <div class="history-top">
-            <div>
-              <strong>${escapeHtml(item.title)}</strong>
-              <span style="font-size:12px;color:var(--muted);margin-left:8px;">${escapeHtml(item.date)}</span>
-            </div>
-            <span class="badge">${escapeHtml(item.type)} • ${escapeHtml(item.worker)}</span>
-          </div>
-          <div style="white-space:pre-wrap;font-size:13px;margin-top:8px;">${escapeHtml(item.body)}</div>
-          <div class="review-box"><strong>Абдуллах:</strong><br>${escapeHtml(item.review)}</div>
-        </div>
-      `).join("");
-    }
-
-    function clearHistory() {
-      historyItems = [];
-      localStorage.removeItem("ai_office_4_v7_history");
-      renderStatsAndHistory();
-    }
-
-    renderStatsAndHistory();
-    initAgentPositions();
-    updateAgentDetailPanel("diar");
-    requestAnimationFrame(stepAgents);
-  </script>
-</body>
-</html>
- <!-- === AI OFFICE ЖАҚСАРТУ МОДУЛІ (v2.0) === -->
-<style>
-  #ai-office-dock {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    width: 310px;
-    background: rgba(15, 23, 42, 0.92);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(99, 102, 241, 0.35);
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    color: #e2e8f0;
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 13px;
-    z-index: 9999;
-    overflow: hidden;
-    transition: all 0.25s ease;
-  }
-  #ai-office-dock.collapsed {
-    width: 210px;
-  }
-  #ai-office-dock.collapsed .dock-body {
-    display: none;
-  }
-  .dock-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    background: rgba(30, 41, 59, 0.9);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-    cursor: pointer;
-    user-select: none;
-  }
-  .dock-title {
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .dock-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
-  }
-  .dock-body {
-    padding: 10px 12px;
-  }
-  #ai-live-log {
-    max-height: 150px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 10px;
-    padding-right: 4px;
-  }
-  .log-item {
-    background: rgba(30, 41, 59, 0.7);
-    border-left: 3px solid #6366f1;
-    padding: 6px 8px;
-    border-radius: 6px;
-    line-height: 1.35;
-    font-size: 12px;
-  }
-  .log-item b {
-    color: #93c5fd;
-  }
-  .log-time {
-    color: #64748b;
-    font-size: 10px;
-    float: right;
-  }
-  .dock-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .dock-btn {
-    background: rgba(99, 102, 241, 0.2);
-    border: 1px solid rgba(99, 102, 241, 0.45);
-    color: #e0e7ff;
-    padding: 6px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 500;
-    transition: 0.2s;
-  }
-  .dock-btn:hover {
-    background: rgba(99, 102, 241, 0.45);
-  }
-  #ai-toast {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-20px);
-    background: #1e293b;
-    border: 1px solid #38bdf8;
-    color: #f8fafc;
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-size: 13px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.3s ease;
-    z-index: 10000;
-  }
-  #ai-toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-</style>
-
-<div id="ai-toast">Хабарлама</div>
-
-<div id="ai-office-dock">
-  <div class="dock-header" onclick="toggleAiDock()">
-    <div class="dock-title"><span class="dock-dot"></span> Офис мониторы</div>
-    <span id="dock-arrow">▼</span>
-  </div>
-  <div class="dock-body">
-    <div id="ai-live-log">
-      <div class="log-item"><span class="log-time">Жүйе</span><b>AI Офис:</b> Барлық 4 агент байланыста.</div>
-    </div>
-    <div class="dock-actions">
-      <button class="dock-btn" onclick="exportOfficeHistory()">📥 Тарихты жүктеу</button>
-      <button class="dock-btn" onclick="focusNextAgent()">🔄 Агентті ауыстыру</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  (function() {
-    const agentOrder = ["diar", "abdullah", "viktor", "zhandos"];
-    const agentNames = {
-      diar: "Диар (Басшы)",
-      abdullah: "Абдуллах (Тексеруші)",
-      viktor: "Виктор (ҚМЖ & Құжат)",
-      zhandos: "Жандос (Дизайн & Ойын)"
-    };
-    let currentIdx = 0;
-
-    // 1. Логқа жаңа хабарлама қосу функциясы (кез келген жерден шақыруға болады)
-    window.addOfficeLog = function(agentName, message) {
-      const logBox = document.getElementById("ai-live-log");
-      if (!logBox) return;
-      const now = new Date().toLocaleTimeString("kk-KZ", { hour: "2-digit", minute: "2-digit" });
-      const item = document.createElement("div");
-      item.className = "log-item";
-      item.innerHTML = `<span class="log-time">${now}</span><b>${agentName}:</b> ${message}`;
-      logBox.prepend(item);
-      if (logBox.children.length > 20) logBox.removeChild(logBox.lastChild);
-    };
-
-    // 2. Жоғарыда шығатын шағын хабарлама (Toast)
-    window.showOfficeToast = function(text) {
-      const toast = document.getElementById("ai-toast");
-      if (!toast) return;
-      toast.textContent = text;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2600);
-    };
-
-    // 3. Панельді ашып-жабу
-    window.toggleAiDock = function() {
-      const dock = document.getElementById("ai-office-dock");
-      const arrow = document.getElementById("dock-arrow");
-      dock.classList.toggle("collapsed");
-      arrow.textContent = dock.classList.contains("collapsed") ? "▲" : "▼";
-    };
-
-    // 4. Агенттерді кезекпен таңдау (бар updateAgentDetailPanel функциясын қолданады)
-    window.focusNextAgent = function() {
-      currentIdx = (currentIdx + 1) % agentOrder.length;
-      const id = agentOrder[currentIdx];
-      if (typeof updateAgentDetailPanel === "function") {
-        updateAgentDetailPanel(id);
-      }
-      addOfficeLog(agentNames[id], "Панельде белсенді етілді.");
-      showOfficeToast("Таңдалды: " + agentNames[id]);
-    };
-
-    // 5. localStorage ішіндегі тарихты .txt файл етіп жүктеп алу
-    window.exportOfficeHistory = function() {
-      const raw = localStorage.getItem("ai_office_4_v7_history");
-      if (!raw || raw === "[]") {
-        showOfficeToast("Тарих бос — әзірге тапсырма жоқ.");
-        return;
-      }
-      try {
-        const items = JSON.parse(raw);
-        let text = "=== AI ОФИС — ТАПСЫРМАЛАР ТАРИХЫ ===\n\n";
-        items.forEach((it, i) => {
-          text += `#${i + 1}\n`;
-          text += JSON.stringify(it, null, 2) + "\n----------------------------\n\n";
-        });
-        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "ai_office_history.txt";
-        a.click();
-        URL.revokeObjectURL(a.href);
-        addOfficeLog("Жүйе", "Тарих файлы жүктелді.");
-        showOfficeToast("Тарих сәтті жүктелді!");
-      } catch (e) {
-        showOfficeToast("Тарихты оқу кезінде қате шықты.");
-      }
-    };
-
-    // Егер clearHistory() батырмасы басылса, логқа хабар беру
-    if (typeof window.clearHistory === "function") {
-      const origClear = window.clearHistory;
-      window.clearHistory = function() {
-        origClear();
-        addOfficeLog("Жүйе", "Тапсырмалар тарихы тазартылды.");
-        showOfficeToast("Тарих тазартылды");
-      };
-    }
-  })();
-</script>
-<!-- === МОДУЛЬ СОҢЫ === -->
-<!-- === ЗВУКОВОЙ ОТКЛИК ДЛЯ КНОПОК (Web Audio API) === -->
-<script>
-  (function () {
+  </main>
+
+  <div id="toast" class="toast"></div><script>
+    const STORAGE_KEY = "ai_office_aero_history_v1";
+    let soundEnabled = true;
     let audioCtx = null;
-    let soundEnabled = localStorage.getItem("ai_office_sound") !== "off";
+    let selectedType = "ҚМЖ";
+    let lastResult = null;
+    let historyItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-    function getCtx() {
+    function getAudioCtx() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
@@ -2218,342 +395,253 @@ const esc = (str = "") =>
       return audioCtx;
     }
 
-    window.playOfficeSound = function (type = "click") {
+    function playTone(freq, duration = 0.14, type = "sine", delay = 0, gainPeak = 0.08, slideTo = null) {
       if (!soundEnabled) return;
-      const ctx = getCtx();
+      const ctx = getAudioCtx();
       if (!ctx) return;
 
-      const now = ctx.currentTime;
+      const start = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
 
-      if (type === "success") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.05, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      } else if (type === "error") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(260, now);
-        osc.frequency.exponentialRampToValueAtTime(170, now + 0.12);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.045, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.17);
-      } else {
-        // Мягкий "pop/click"
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(640, now);
-        osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.04, now + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.06);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function uiSound(kind) {
+      if (kind === "nav") {
+        playTone(440, 0.16, "sine", 0, 0.06, 554);
+      } else if (kind === "chip") {
+        playTone(587, 0.11, "triangle", 0, 0.055, 784);
+      } else if (kind === "generate") {
+        playTone(523.25, 0.14, "sine", 0, 0.07);
+        playTone(659.25, 0.16, "sine", 0.07, 0.07);
+        playTone(783.99, 0.24, "triangle", 0.14, 0.065);
+      } else if (kind === "export") {
+        playTone(659.25, 0.15, "sine", 0, 0.07);
+        playTone(987.77, 0.28, "sine", 0.09, 0.075);
+      } else if (kind === "copy") {
+        playTone(880, 0.09, "sine", 0, 0.05, 1046);
+      } else if (kind === "clear") {
+        playTone(420, 0.14, "sine", 0, 0.055, 260);
       }
-    };
+    }
 
-    window.toggleOfficeSound = function () {
+    function toggleSound() {
       soundEnabled = !soundEnabled;
-      localStorage.setItem("ai_office_sound", soundEnabled ? "on" : "off");
-      if (soundEnabled) playOfficeSound("success");
-      if (typeof showOfficeToast === "function") {
-        showOfficeToast(soundEnabled ? "Звук кнопок: ВКЛ" : "Звук кнопок: ВЫКЛ");
-      }
-      return soundEnabled;
-    };
+      const btn = document.getElementById("sound-btn");
+      btn.textContent = soundEnabled ? "🔊 Дыбыс: Қосулы" : "🔇 Дыбыс: Өшірулі";
+      if (soundEnabled) playTone(660, 0.14, "sine", 0, 0.07, 880);
+    }
 
-    // Делегирование: сработает на любых кнопках, в том числе созданных позже
-    document.addEventListener(
-      "pointerdown",
-      (e) => {
-        const btn = e.target.closest("button, .dock-btn, [role='button']");
-        if (!btn || btn.disabled) return;
-        playOfficeSound("click");
-      },
-      { passive: true }
-    );
-  })();
-</script>
-<script>
-  function buildKmjWordHtml({ title = "КМЖ", bodyHtml = "", reviewText = "", gradeText = "" }) {
-    const cleanReview = String(reviewText || "").trim();
-    const cleanGrade = String(gradeText || "").trim();
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
 
-    const reviewBlock = cleanReview
-      ? `
-        <div style="margin-top:18pt;border-top:1px solid #94a3b8;padding-top:10pt;">
-          <h2 style="font-family:'Times New Roman',Times,serif;font-size:14pt;font-weight:bold;margin:0 0 8pt 0;color:#000;">
-            Абдуллахтың тексеру пікірі
-          </h2>
-          <p style="font-family:'Times New Roman',Times,serif;font-size:12pt;margin:0 0 8pt 0;color:#000;">
-            Тексеруші Абдуллахтың ҚМЖ-ға қорытындысы мен бағасы:
-          </p>
-          <div style="background:#d9d9d9;padding:8pt 10pt;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.35;color:#000;">
-            <div>${cleanReview}</div>
-            ${cleanGrade ? `<div style="margin-top:6pt;font-weight:bold;">Бағасы: ${cleanGrade}</div>` : ""}
-          </div>
-        </div>
-      `
-      : "";
+    document.querySelectorAll("#type-chips .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        uiSound("chip");
+        document.querySelectorAll("#type-chips .chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        selectedType = btn.dataset.type;
+        document.getElementById("stat-mode").textContent = selectedType;
+        updateExportButtonLabel();
+      });
+    });
 
-    return `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-  <meta charset="utf-8">
-  <title>${title}</title>
-  <style>
-    @page {
-      size: A4;
-      margin: 20mm 20mm 20mm 20mm;
+    function updateExportButtonLabel() {
+      const exportBtn = document.getElementById("export-btn");
+      if (selectedType === "Презентация") exportBtn.textContent = "Дизайнды жүктеу (.html)";
+      else if (selectedType === "Ойын") exportBtn.textContent = "Ойынды жүктеу (.html)";
+      else exportBtn.textContent = "Құжатты жүктеу (.doc)";
     }
-    body {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 12pt;
-      line-height: 1.35;
-      color: #000000;
-      background: #ffffff;
-      margin: 0;
-    }
-    p, div, li, td, th, span {
-      font-family: "Times New Roman", Times, serif !important;
-      font-size: 12pt !important;
-      color: #000000;
-    }
-    h1 {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 16pt;
-      font-weight: bold;
-      margin: 0 0 10pt 0;
-    }
-    h2 {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 14pt;
-      font-weight: bold;
-      margin: 14pt 0 6pt 0;
-    }
-  </style>
-</head>
-<body>
-  <div class="WordSection1">
-    ${bodyHtml}
-    ${reviewBlock}
-  </div>
-</body>
-</html>`;
-  }
+    updateExportButtonLabel();
 
-  function downloadKmjDoc(filename, params) {
-    const html = buildKmjWordHtml(params);
-    const blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename.endsWith(".doc") ? filename : `${filename}.doc`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-</script>
-<script>
-  function buildKmjWordHtml({ title = "КМЖ", bodyHtml = "", reviewText = "", gradeText = "" }) {
-    const cleanReview = String(reviewText || "").trim();
-    const cleanGrade = String(gradeText || "").trim();
+    function switchTab(tabName, el) {
+      document.querySelectorAll(".content").forEach((s) => s.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
 
-    const reviewBlock = cleanReview
-      ? `
-        <div style="margin-top:18pt;border-top:1px solid #94a3b8;padding-top:10pt;">
-          <h2 style="font-family:'Times New Roman',Times,serif;font-size:14pt;font-weight:bold;margin:0 0 8pt 0;color:#000;">
-            Абдуллахтың тексеру пікірі
-          </h2>
-          <p style="font-family:'Times New Roman',Times,serif;font-size:12pt;margin:0 0 8pt 0;color:#000;">
-            Тексеруші Абдуллахтың ҚМЖ-ға қорытындысы мен бағасы:
-          </p>
-          <div style="background:#d9d9d9;padding:8pt 10pt;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.35;color:#000;">
-            <div>${cleanReview}</div>
-            ${cleanGrade ? `<div style="margin-top:6pt;font-weight:bold;">Бағасы: ${cleanGrade}</div>` : ""}
-          </div>
-        </div>
-      `
-      : "";
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-    return `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-  <meta charset="utf-8">
-  <title>${title}</title>
-  <style>
-    @page {
-      size: A4;
-      margin: 20mm 20mm 20mm 20mm;
+    function stripForbiddenReview(text = "") {
+      return String(text)
+        .split(/Абдуллахтың тексеру пікірі|Тексеруші Абдуллахтың|Тексерушінің қорытындысы/i)[0]
+        .replace(/\r\n/g, "\n")
+        .trim();
     }
-    body {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 12pt;
-      line-height: 1.35;
-      color: #000000;
-      background: #ffffff;
-      margin: 0;
-    }
-    p, div, li, td, th, span {
-      font-family: "Times New Roman", Times, serif !important;
-      font-size: 12pt !important;
-      color: #000000;
-    }
-    h1 {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 16pt;
-      font-weight: bold;
-      margin: 0 0 10pt 0;
-    }
-    h2 {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 14pt;
-      font-weight: bold;
-      margin: 14pt 0 6pt 0;
-    }
-  </style>
-</head>
-<body>
-  <div class="WordSection1">
-    ${bodyHtml}
-    ${reviewBlock}
-  </div>
-</body>
-</html>`;
-  }
 
-  function downloadKmjDoc(filename, params) {
-    const html = buildKmjWordHtml(params);
-    const blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename.endsWith(".doc") ? filename : `${filename}.doc`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-</script>
-<script>
-  function escapeWordText(str = "") {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+    async function generateResult() {
+      const title = document.getElementById("title-input").value.trim() || "ҚМЖ";
+      const worker = document.getElementById("worker-input").value.trim() || "Виктор";
+      const prompt = document.getElementById("prompt-input").value.trim();
+      const box = document.getElementById("result-box");
 
-  /**
-   * Қарапайым мәтінді әр жолы қатаң Times New Roman 12pt болатын HTML-ге айналдырады
-   */
-  function textToStrictTnr12(rawText = "") {
-    const lines = String(rawText).replace(/\r\n/g, "\n").split("\n");
-    return lines
-      .map((line) => {
-        const clean = line.trim();
-        if (!clean) {
-          return `<p style="margin:0 0 6pt 0;font-family:'Times New Roman',Times,serif;font-size:12pt;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';"><font face="Times New Roman" size="3">&nbsp;</font></p>`;
+      box.textContent = "Дайындалуда...";
+      let bodyText = prompt;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: selectedType,
+            title,
+            prompt: `${title}. ${prompt}. Тек негізгі мәтінді жаз, қосымша тексеру пікірін қоспа.`
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.reply) bodyText = data.reply;
         }
-        return `<p style="margin:0 0 6pt 0;line-height:1.35;text-align:justify;font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000000;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';mso-bidi-font-family:'Times New Roman';"><font face="Times New Roman" size="3" color="#000000">${escapeWordText(clean)}</font></p>`;
-      })
-      .join("");
-  }
+      } catch (_) {}
 
-  /**
-   * Толық Word (.doc) құжатын құрастыру: пікір блоксыз, барлық жерде Times New Roman 12pt
-   */
-  function buildKmjWordHtml({
-    title = "Физика",
-    type = "ҚМЖ",
-    agent = "Виктор",
-    date = new Date().toLocaleString("kk-KZ"),
-    bodyText = ""
-  }) {
-    const tnrStyle = `font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000000;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';mso-bidi-font-family:'Times New Roman';`;
+      const cleanBody = stripForbiddenReview(bodyText) || `${title}\n\nСабақтың мақсаты мен барысы осында жазылады.`;
 
-    return `<!DOCTYPE html>
+      lastResult = {
+        id: Date.now(),
+        type: selectedType,
+        title,
+        worker,
+        body: cleanBody,
+        date: new Date().toLocaleString("kk-KZ")
+      };
+
+      box.textContent = cleanBody;
+      document.getElementById("export-btn").disabled = false;
+
+      historyItems.unshift(lastResult);
+      historyItems = historyItems.slice(0, 30);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems));
+      renderHistory();
+      showToast("Материал дайын");
+    }
+
+    function renderHistory() {
+      document.getElementById("stat-count").textContent = String(historyItems.length);
+      const el = document.getElementById("history-list");
+      if (!historyItems.length) {
+        el.textContent = "Әзірге тапсырма жоқ.";
+        return;
+      }
+      el.innerHTML = historyItems
+        .map((item) => `<div style="padding:10px 0;border-bottom:1px solid var(--line);"><strong>${escapeHtml(item.title)}</strong> — ${escapeHtml(item.type)} <span class="muted">(${escapeHtml(item.date)})</span></div>`)
+        .join("");
+    }
+    renderHistory();
+
+    function clearHistory() {
+      historyItems = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      showToast("Тарих тазартылды");
+    }
+
+    function clearWorkspace() {
+      document.getElementById("title-input").value = "";
+      document.getElementById("prompt-input").value = "";
+      document.getElementById("result-box").textContent = "Орындалған материал осында көрінеді.";
+      lastResult = null;
+      document.getElementById("export-btn").disabled = true;
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCurrentResult() {
+      if (!lastResult) return;
+      const slug = (lastResult.title || "material")
+        .replace(/[^\wа-яА-ЯёЁәіңғүұқөһ\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "_") || "material";
+
+      if (lastResult.type === "Ойын" || lastResult.type === "Презентация") {
+        const html = `<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>${escapeHtml(lastResult.title)}</title></head><body style="font-family:'Times New Roman',Times,serif;font-size:12pt;padding:24px;"><h2>${escapeHtml(lastResult.title)}</h2><pre style="white-space:pre-wrap;font-family:'Times New Roman',Times,serif;font-size:12pt;">${escapeHtml(stripForbiddenReview(lastResult.body))}</pre></body></html>`;
+        downloadBlob(new Blob(["\ufeff", html], { type: "text/html;charset=utf-8" }), `${slug}.html`);
+        showToast("HTML файлы жүктелді");
+        return;
+      }
+
+      const cleanBody = stripForbiddenReview(lastResult.body);
+      const paragraphs = cleanBody
+        .split("\n")
+        .map((line) => {
+          const t = line.trim();
+          if (!t) {
+            return `<p style="margin:0 0 6pt 0;font-family:'Times New Roman',Times,serif;font-size:12pt;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';"><font face="Times New Roman" size="3">&nbsp;</font></p>`;
+          }
+          return `<p style="margin:0 0 6pt 0;line-height:1.35;text-align:justify;font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000000;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';mso-bidi-font-family:'Times New Roman';"><font face="Times New Roman" size="3" color="#000000">${escapeHtml(t)}</font></p>`;
+        })
+        .join("");
+
+      const docHtml = `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:w="urn:schemas-microsoft-com:office:word"
       xmlns="http://www.w3.org/TR/REC-html40">
 <head>
   <meta charset="utf-8">
-  <title>${escapeWordText(title)}</title>
-  <!--[if gte mso 9]>
-  <xml>
-    <w:WordDocument>
-      <w:View>Print</w:View>
-      <w:Zoom>100</w:Zoom>
-      <w:DoNotOptimizeForBrowser/>
-    </w:WordDocument>
-  </xml>
-  <![endif]-->
+  <title>${escapeHtml(lastResult.title)}</title>
   <style>
-    @page WordSection1 {
-      size: 210mm 297mm;
-      margin: 20mm 20mm 20mm 20mm;
-    }
+    @page WordSection1 { size: 210mm 297mm; margin: 20mm 20mm 20mm 20mm; }
     div.WordSection1 { page: WordSection1; }
-    body, p, div, span, td, th, li, h1, h2, h3 {
+    body, p, div, span, td, th, li, h1, h2, h3, pre {
       font-family: "Times New Roman", Times, serif !important;
       font-size: 12pt !important;
       color: #000000 !important;
       mso-ascii-font-family: "Times New Roman" !important;
       mso-hansi-font-family: "Times New Roman" !important;
       mso-bidi-font-family: "Times New Roman" !important;
-      mso-fareast-font-family: "Times New Roman" !important;
     }
   </style>
 </head>
-<body style="background:#ffffff;margin:0;${tnrStyle}">
-  <div class="WordSection1" style="${tnrStyle}">
-    <p style="margin:0 0 8pt 0;font-weight:bold;${tnrStyle}">
-      <font face="Times New Roman" size="3" color="#000000"><b>${escapeWordText(title)}</b></font>
-    </p>
-    <p style="margin:0 0 10pt 0;${tnrStyle}">
-      <font face="Times New Roman" size="3" color="#000000">
-        <b>Түрі:</b> ${escapeWordText(type)} &nbsp;|&nbsp;
-        <b>Орындаушы:</b> ${escapeWordText(agent)} &nbsp;|&nbsp;
-        <b>Күні:</b> ${escapeWordText(date)}
-      </font>
-    </p>
-    <hr style="border:none;border-top:1px solid #94a3b8;margin:0 0 12pt 0;" />
-
-    ${textToStrictTnr12(bodyText)}
+<body>
+  <div class="WordSection1">
+    <p style="margin:0 0 6pt 0;font-family:'Times New Roman',Times,serif;font-size:12pt;"><font face="Times New Roman" size="3" color="#000000"><b>${escapeHtml(lastResult.title)}</b></font></p>
+    <p style="margin:0 0 10pt 0;font-family:'Times New Roman',Times,serif;font-size:12pt;"><font face="Times New Roman" size="3" color="#000000"><b>Түрі:</b> ${escapeHtml(lastResult.type)} | <b>Орындаушы:</b> ${escapeHtml(lastResult.worker)} | <b>Күні:</b> ${escapeHtml(lastResult.date)}</font></p>
+    <hr style="border:none;border-top:1px solid #94a3b8;margin:0 0 12pt 0;">
+    ${paragraphs}
   </div>
 </body>
 </html>`;
-  }
 
-  /**
-   * .doc файлды жүктеу
-   */
-  function downloadKmjDoc(filename, params) {
-    const html = buildKmjWordHtml(params);
-    const blob = new Blob(["\ufeff", html], {
-      type: "application/msword;charset=utf-8"
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename.endsWith(".doc") ? filename : `${filename}.doc`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-</script>
+      downloadBlob(new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" }), `${slug}_ҚМЖ.doc`);
+      showToast(".DOC жүктелді (Times New Roman 12pt)");
+    }
+
+    function copyResult() {
+      if (!lastResult) return;
+      navigator.clipboard?.writeText(stripForbiddenReview(lastResult.body));
+      showToast("Мәтін көшірілді");
+    }
+  </script>
+</body>
+</html>
