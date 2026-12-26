@@ -1,880 +1,647 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="kk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI ОФИС — 2D Басқару Орталығы</title>
+  <title>AI Офис — 2D Басқару (Aero)</title>
   <style>
     :root {
-      --bg: #070d1a;
-      --panel: #0e172a;
-      --panel-2: #13203b;
-      --border: #223458;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #06b6d4;
-      --ok: #10b981;
-      --warn: #f59e0b;
+      --bg-top: #dff4ff;
+      --bg-mid: #cfeff7;
+      --bg-bot: #e6f7ef;
+      --glass: rgba(255, 255, 255, 0.66);
+      --glass-strong: rgba(255, 255, 255, 0.84);
+      --border: rgba(255, 255, 255, 0.85);
+      --line: rgba(14, 116, 144, 0.16);
+      --ink: #0f2942;
+      --muted: #47687d;
+      --aqua: #0ea5e9;
+      --mint: #10b981;
+      --iris: #38bdf8;
+      --shadow: 0 18px 42px rgba(14, 116, 144, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #112244, var(--bg) 55%);
-      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.42), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.34), transparent 38%),
+        radial-gradient(circle at 55% 92%, rgba(125, 211, 252, 0.38), transparent 44%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
     }
-
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -12% -8% auto -8%;
+      height: 46vh;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.78), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
     .sidebar {
-      width: 250px;
-      background: rgba(11, 19, 36, 0.95);
+      width: 272px;
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(150%);
       border-right: 1px solid var(--border);
-      padding: 20px 14px;
+      padding: 24px 16px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 10px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      box-shadow: 8px 0 30px rgba(14, 116, 144, 0.07);
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border-radius: 12px;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-    }
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid;
-      place-items: center;
+      gap: 11px;
       font-weight: 800;
-      color: #fff;
-    }
-    .brand h2 { font-size: 15px; letter-spacing: 0.4px; }
-    .brand span { font-size: 11px; color: var(--muted); }
-
-    .nav-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 0 10px;
+      font-size: 16px;
+      padding: 8px 10px 18px;
+      border-bottom: 1px solid var(--line);
       margin-bottom: 6px;
-      letter-spacing: 0.8px;
+    }
+    .orb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #ffffff 0%, #38bdf8 48%, #0284c7 100%);
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.65);
     }
     .nav-btn {
       width: 100%;
       text-align: left;
-      background: transparent;
+      padding: 12px 14px;
+      border-radius: 14px;
       border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.35);
       color: var(--muted);
-      padding: 10px 12px;
-      border-radius: 10px;
       cursor: pointer;
       font-size: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: 0.15s;
-      margin-bottom: 4px;
+      font-weight: 600;
+      transition: all 0.2s ease;
     }
-    .nav-btn:hover { background: var(--panel-2); color: var(--text); }
+    .nav-btn:hover {
+      background: var(--glass-strong);
+      border-color: var(--border);
+      color: var(--ink);
+      transform: translateX(3px);
+    }
     .nav-btn.active {
-      background: linear-gradient(90deg, rgba(59,130,246,0.22), rgba(6,182,212,0.1));
-      border-color: rgba(59,130,246,0.45);
-      color: #fff;
-      font-weight: 600;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.2));
+      border-color: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
-
-    .leader-card {
+    .sidebar-foot {
       margin-top: auto;
-      background: var(--panel);
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.52);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      flex-shrink: 0;
-    }
-
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .topbar {
-      height: 62px;
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(10, 17, 32, 0.8);
-      backdrop-filter: blur(8px);
-      gap: 12px;
-    }
-    .status-pills { display: flex; gap: 10px; flex-wrap: wrap; }
-    .pill {
       font-size: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      color: var(--muted);
+      line-height: 1.55;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-
-    .content { padding: 24px; display: none; flex-direction: column; gap: 20px; }
-    .content.active { display: flex; }
-
-    .hero {
+    .main { flex: 1; padding: 28px; max-width: 1180px; position: relative; z-index: 1; }
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
     }
-    .hero h1 { font-size: 24px; }
-    .hero p { color: var(--muted); font-size: 14px; margin-top: 4px; }
-
-    .btn {
-      padding: 10px 16px;
-      border-radius: 10px;
+    .topbar h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; color: #0b3554; }
+    .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #065f46;
+      background: rgba(255, 255, 255, 0.72);
       border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      transition: 0.15s;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
     }
-    .btn:hover { filter: brightness(1.12); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 22px; font-weight: 800; margin-top: 6px; color: #0c4a6e; }
+    .content { display: none; animation: aeroFade 0.24s ease; }
+    .content.active { display: block; }
+    @keyframes aeroFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+    .row > input { flex: 1 1 240px; }
+    input:focus, textarea:focus {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: var(--aqua);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .btn {
+      padding: 11px 17px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(224, 242, 254, 0.78));
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(14, 116, 144, 0.12), inset 0 1px 0 #fff;
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(14, 116, 144, 0.2); }
+    .btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #1d4ed8);
-      border-color: transparent;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-color: rgba(255, 255, 255, 0.65);
       color: #fff;
     }
     .btn-ok {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border-color: rgba(255, 255, 255, 0.65);
+      color: #fff;
     }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .stat-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-    .stat-val { font-size: 26px; font-weight: 800; margin: 8px 0 4px; }
-    .stat-sub { font-size: 12px; color: var(--muted); }
-
-    .office-2d {
-      position: relative;
-      background:
-        linear-gradient(to right, rgba(59,130,246,0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(59,130,246,0.06) 1px, transparent 1px),
-        #091224;
-      background-size: 28px 28px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      min-height: 410px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-    .zone {
-      background: rgba(15, 25, 48, 0.88);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: 0.2s;
-    }
-    .zone.working {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 1px rgba(6,182,212,0.35), 0 10px 25px rgba(6,182,212,0.12);
-    }
-    .zone-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .badge {
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .badge.busy {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-    .desk {
-      margin-top: 12px;
-      background: #13223f;
-      border: 1px solid #2b4373;
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .desk-bubble {
-      margin-top: 10px;
-      font-size: 12px;
-      color: #cbd5e1;
-      background: rgba(7, 13, 26, 0.75);
-      border-left: 3px solid var(--accent);
-      padding: 8px 10px;
-      border-radius: 6px;
-      min-height: 38px;
-    }
-
-    .type-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .chip {
-      padding: 7px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.56);
       color: var(--muted);
-      font-size: 12px;
       cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.16s ease;
     }
     .chip.active {
-      background: rgba(59, 130, 246, 0.22);
-      border-color: var(--accent);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #fff;
-      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28);
     }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #080f1e;
-      color: var(--text);
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-    textarea { min-height: 92px; resize: vertical; }
-
     .output-box {
-      background: #080f1e;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
       white-space: pre-wrap;
-      font-size: 13px;
-      line-height: 1.55;
-      max-height: 440px;
-      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 215px;
+      line-height: 1.62;
+      font-size: 14px;
+      color: var(--ink);
     }
-    .review-box {
-      margin-top: 12px;
-      background: rgba(16, 185, 129, 0.07);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
+    .office-map {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      padding: 20px;
+      border-radius: 18px;
+      background:
+        linear-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        rgba(255, 255, 255, 0.45);
+      background-size: 26px 26px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
-    .history-item {
+    .desk {
+      background: var(--glass-strong);
       border: 1px solid var(--border);
-      background: var(--panel-2);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(14, 116, 144, 0.1);
     }
-    .history-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
+    .desk-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .live { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      padding: 12px 18px;
+      border-radius: 14px;
+      box-shadow: 0 16px 34px rgba(14, 116, 144, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+      z-index: 999;
+      font-size: 13px;
+      font-weight: 700;
     }
-
-    @media (max-width: 860px) {
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 840px) {
       body { flex-direction: column; }
-      .sidebar { width: 100%; }
-      .office-2d { grid-template-columns: 1fr; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
-</head><body>
+</head>
+<body>
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-badge">AI</div>
-      <div>
-        <h2>AI ОФИС</h2>
-        <span>4 АГЕНТ • 2D ЖҮЙЕ</span>
-      </div>
+      <span class="orb"></span>
+      <span>AI Офис — 2D Басқару</span>
     </div>
-
-    <div>
-      <div class="nav-label">Негізгі мәзір</div>
-      <button class="nav-btn active" onclick="switchTab('dashboard', this)">📊 Басты панель</button>
-      <button class="nav-btn" onclick="switchTab('office2d', this)">🏢 2D ИИ офисі</button>
-      <button class="nav-btn" onclick="switchTab('tasks', this)">⚡ AI тапсырмалар</button>
-      <button class="nav-btn" onclick="switchTab('agents', this)">👥 Агенттер (4)</button>
-      <button class="nav-btn" onclick="switchTab('history', this)">🕒 Тапсырмалар тарихы</button>
-    </div>
-
-    <div class="leader-card">
-      <div class="avatar">Д</div>
-      <div>
-        <div style="font-size:13px;font-weight:700;">Диар</div>
-        <div style="font-size:11px;color:var(--muted);">Офис басшысы</div>
-      </div>
+    <button class="nav-btn active" onclick="uiSound('nav'); switchTab('dashboard', this)">Басты панель</button>
+    <button class="nav-btn" onclick="uiSound('nav'); switchTab('office2d', this)">2D ИИ офисі</button>
+    <button class="nav-btn" onclick="uiSound('nav'); switchTab('tasks', this)">AI тапсырмалар</button>
+    <button class="nav-btn" onclick="uiSound('nav'); switchTab('agents', this)">Агенттер (3)</button>
+    <div class="sidebar-foot">
+      Aero Glass UI • <strong>TNR 12pt</strong><br/>
+      Пікір блогы: мүлде жоқ
     </div>
   </aside>
 
-  <div class="main">
-    <header class="topbar">
-      <div id="breadcrumb" style="font-size:13px;color:var(--muted);">AI ОФИС / Басты панель</div>
-      <div class="status-pills">
-        <div class="pill"><span class="dot"></span> 4 маман дайын</div>
-        <div class="pill">Тексеруші: Абдуллах</div>
+  <main class="main">
+    <div class="topbar">
+      <h1>AI Офис — 2D Басқару</h1>
+      <div class="top-actions">
+        <button id="sound-btn" class="btn" onclick="toggleSound()">🔊 Дыбыс: Қосулы</button>
+        <span class="pill">Aero • .DOC 12pt</span>
       </div>
-    </header>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Дайындалған құжат</div><div class="v" id="stat-count">0</div></div>
+      <div class="stat"><div class="k">Шрифт стандарты</div><div class="v">TNR 12pt</div></div>
+      <div class="stat"><div class="k">Белсенді режим</div><div class="v" id="stat-mode">ҚМЖ</div></div>
+    </div>
 
     <section id="tab-dashboard" class="content active">
-      <div class="hero">
-        <div>
-          <h1>Қош келдіңіз, Диар 👋</h1>
-          <p>4 AI маманнан тұратын командаңыз тапсырмаларды орындап, Абдуллах сапасын тексереді.</p>
+      <div class="card">
+        <div class="chips" id="type-chips">
+          <button type="button" class="chip active" data-type="ҚМЖ">ҚМЖ</button>
+          <button type="button" class="chip" data-type="Презентация">Презентация</button>
+          <button type="button" class="chip" data-type="Ойын">Ойын</button>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn" onclick="openTabByName('office2d')">🏢 2D офисті ашу</button>
-          <button class="btn btn-primary" onclick="openTabByName('tasks')">+ Жаңа тапсырма беру</button>
-        </div>
-      </div>
 
-      <div class="grid-4">
-        <div class="card">
-          <div class="stat-title">Команда құрамы</div>
-          <div class="stat-val">4 маман</div>
-          <div class="stat-sub">Диар, Абдуллах, Виктор, Жандос</div>
+        <div class="row">
+          <input id="title-input" placeholder="Пәні / Тақырыбы (мысалы: Математика, 10-сынып)" />
+          <input id="worker-input" value="Виктор" placeholder="Орындаушы" />
         </div>
-        <div class="card">
-          <div class="stat-title">Орындалған тапсырма</div>
-          <div class="stat-val" id="stat-total">0</div>
-          <div class="stat-sub">Жүйеде тіркелген нәтижелер</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">Абдуллах тексергені</div>
-          <div class="stat-val" id="stat-checked">0</div>
-          <div class="stat-sub">Сапа бақылауынан өткен жұмыс</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">Сервер күйі</div>
-          <div class="stat-val" style="color:var(--ok);">ONLINE</div>
-          <div class="stat-sub">/api/chat байланысы</div>
+
+        <textarea id="prompt-input" placeholder="Тапсырма сипаттамасын жазыңыз немесе дайын ҚМЖ мәтінін қойыңыз..."></textarea>
+
+        <div class="row" style="margin-top:14px;margin-bottom:0;">
+          <button class="btn btn-primary" onclick="uiSound('generate'); generateResult()">Құрастыру</button>
+          <button id="export-btn" class="btn btn-ok" onclick="uiSound('export'); exportCurrentResult()" disabled>Құжатты жүктеу (.doc)</button>
+          <button class="btn" onclick="uiSound('copy'); copyResult()">Көшіру</button>
+          <button class="btn" onclick="uiSound('clear'); clearWorkspace()">Тазарту</button>
         </div>
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3>Соңғы тапсырмалар</h3>
-          <button class="btn" onclick="openTabByName('history')">Барлығын көру →</button>
-        </div>
-        <div id="recent-list" style="color:var(--muted);font-size:13px;">Әзірге тапсырма берілмеген. «AI тапсырмалар» бөлімінен жаңа тапсырма жіберіңіз.</div>
+        <div id="result-box" class="output-box">Орындалған материал осында көрінеді.</div>
       </div>
     </section>
 
     <section id="tab-office2d" class="content">
-      <div class="hero">
-        <div>
-          <h1>Интерактивті 2D ИИ Офисі</h1>
-          <p>Әр маман өз аймағында жұмыс істейді; тапсырма бергенде белсенді маман мен Абдуллах жанады.</p>
-        </div>
-        <button class="btn btn-primary" onclick="openTabByName('tasks')">+ Тапсырма жіберу</button>
-      </div>
-
-      <div class="office-2d">
-        <div class="zone" id="zone-diar">
-          <div class="zone-top">
-            <div>
-              <strong>Диар</strong>
-              <div style="font-size:12px;color:var(--muted);">Офис басшысы • Үйлестіру аймағы</div>
-            </div>
-            <span class="badge" id="badge-diar">Дайын</span>
+      <div class="card">
+        <h2 style="margin-bottom:12px;">2D ИИ офисі</h2>
+        <div class="office-map">
+          <div class="desk">
+            <div class="desk-top"><strong>Диар</strong><span class="live"></span></div>
+            <div class="muted">Жоба жетекшісі • Бақылау</div>
           </div>
           <div class="desk">
-            <div class="avatar">Д</div>
-            <div style="font-size:12px;color:var(--muted);">Тапсырманы қабылдап, мамандарға бағыттайды және қорытындылайды.</div>
-          </div>
-          <div class="desk-bubble" id="bubble-diar">Офис басшысы тапсырма күтуде.</div>
-        </div>
-
-        <div class="zone" id="zone-abdullah">
-          <div class="zone-top">
-            <div>
-              <strong>Абдуллах</strong>
-              <div style="font-size:12px;color:var(--muted);">Тексеруші маман • Сапа бақылау бөлімі</div>
-            </div>
-            <span class="badge" id="badge-abdullah">Дайын</span>
+            <div class="desk-top"><strong>Виктор</strong><span class="live"></span></div>
+            <div class="muted">ҚМЖ • Times New Roman 12pt</div>
           </div>
           <div class="desk">
-            <div class="avatar" style="background:linear-gradient(135deg,#059669,#0d9488);">А</div>
-            <div style="font-size:12px;color:var(--muted);">Әр орындалған ҚМЖ-ны, презентацияны, ойынды немесе құжатты тексереді.</div>
+            <div class="desk-top"><strong>Медиа</strong><span class="live"></span></div>
+            <div class="muted">Презентация • Интерактив ойын</div>
           </div>
-          <div class="desk-bubble" id="bubble-abdullah">Тексеруші маман жұмыс сапасын бақылауға дайын.</div>
-        </div>
-
-        <div class="zone" id="zone-doc">
-          <div class="zone-top">
-            <div>
-              <strong>Виктор</strong>
-              <div style="font-size:12px;color:var(--muted);">ҚМЖ және Құжат маманы • Әдістеме аймағы</div>
-            </div>
-            <span class="badge" id="badge-doc">Дайын</span>
-          </div>
-          <div class="desk">
-            <div class="avatar" style="background:linear-gradient(135deg,#d97706,#ea580c);">В</div>
-            <div style="font-size:12px;color:var(--muted);">ҚМЖ, сабақ жоспары және құжаттарды дайындайды (Word форматы).</div>
-          </div>
-          <div class="desk-bubble" id="bubble-doc">Виктор ҚМЖ және құжат дайындауға дайын.</div>
-        </div>
-
-        <div class="zone" id="zone-media">
-          <div class="zone-top">
-            <div>
-              <strong>Жандос</strong>
-              <div style="font-size:12px;color:var(--muted);">Презентация және Ойын маманы • Шығармашылық студия</div>
-            </div>
-            <span class="badge" id="badge-media">Дайын</span>
-          </div>
-          <div class="desk">
-            <div class="avatar" style="background:linear-gradient(135deg,#db2777,#9333ea);">Ж</div>
-            <div style="font-size:12px;color:var(--muted);">Презентация құрылымын және интерактивті ойындарды жасайды.</div>
-          </div>
-          <div class="desk-bubble" id="bubble-media">Жандос презентация мен ойын құрастыруға дайын.</div>
         </div>
       </div>
     </section>
 
     <section id="tab-tasks" class="content">
-      <div class="hero">
-        <div>
-          <h1>AI Тапсырмалар Орталығы</h1>
-          <p>Тапсырма түрін таңдаңыз — жүйе өзіне сай форматта жасап, түріне қарай файлға экспорттайды.</p>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2>Тапсырмалар тарихы</h2>
+          <button class="btn" onclick="uiSound('clear'); clearHistory()">Тарихты өшіру</button>
         </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin-bottom:12px;">Жаңа тапсырма тағайындау</h3>
-
-          <label>Тапсырма түрі (форматы автоматты бейімделеді)</label>
-          <div class="type-chips" id="type-chips">
-            <button type="button" class="chip active" data-type="ҚМЖ">📄 ҚМЖ (Word)</button>
-            <button type="button" class="chip" data-type="Презентация">📊 Презентация (PPT)</button>
-            <button type="button" class="chip" data-type="Ойын">🎮 Интерактивті Ойын (HTML)</button>
-            <button type="button" class="chip" data-type="Құжат">📝 Құжат (Word)</button>
-          </div>
-
-          <label for="task-title">Тақырыбы / Атауы</label>
-          <input id="task-title" type="text" placeholder="Мысалы: Ньютон заңдары (8-сынып) немесе Қазақ хандығы" />
-
-          <label for="task-agent">Жауапты маман</label>
-          <select id="task-agent">
-            <option value="auto">Автоматты таңдау (Диар бөледі)</option>
-            <option value="Виктор">Виктор — ҚМЖ және Құжат маманы</option>
-            <option value="Жандос">Жандос — Презентация және Ойын маманы</option>
-            <option value="Диар">Диар — Офис басшысы</option>
-          </select>
-
-          <label for="task-desc">Толық талаптар</label>
-          <textarea id="task-desc" placeholder="Сынып, уақыт, мақсат, сұрақ саны немесе ойын ережесін жазыңыз..."></textarea>
-
-          <button id="run-btn" class="btn btn-primary" style="width:100%;" onclick="runTask()">
-            ⚡ Тапсырманы орындау және Абдуллахқа тексерту
-          </button>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <h3 id="result-heading">Нәтиже</h3>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="export-btn" class="btn btn-ok" onclick="exportCurrentResult()" disabled>
-                ⬇️ Құжатты жүктеу (.doc)
-              </button>
-              <button class="btn" onclick="copyResult()">Көшіру</button>
-            </div>
-          </div>
-
-          <div id="result-box" class="output-box">Орындалған материал осында көрінеді.</div>
-          <div id="review-box" class="review-box" style="display:none;"></div>
-        </div>
+        <div id="history-list" class="muted">Әзірге тапсырма жоқ.</div>
       </div>
     </section>
 
     <section id="tab-agents" class="content">
-      <div class="hero">
-        <div>
-          <h1>Офис командасы (4 агент)</h1>
-          <p>Әр агенттің рөлі нақты бекітілген.</p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>1. Диар — Офис басшысы</h3>
-          <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-            Офисті басқарады, тапсырмалардың бағытын айқындайды, мамандардың жұмысын үйлестіреді және қорытынды есеп береді.
-          </p>
-        </div>
-        <div class="card">
-          <h3>2. Абдуллах — Тексеруші маман</h3>
-          <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-            Жұмысшылар дайындаған ҚМЖ, презентация, ойын және құжаттарды тексереді; қателерді көрсетіп, сапасын бағалайды.
-          </p>
-        </div>
-        <div class="card">
-          <h3>3. Виктор — ҚМЖ және Құжат маманы</h3>
-          <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-            ҚМЖ, сабақ жоспары және құжаттарды құрылымдап жазады (Word форматына бейімделген).
-          </p>
-        </div>
-        <div class="card">
-          <h3>4. Жандос — Презентация және Ойын маманы</h3>
-          <p style="color:var(--muted);font-size:13px;margin-top:8px;">
-            Презентация слайдтарының құрылымын және интерактивті ойындарды жасайды.
-          </p>
-        </div>
+      <div class="card">
+        <h2>Агенттер</h2>
+        <p class="muted" style="margin-top:8px;">Құжат экспорты кезінде ешқандай қосымша пікір блогы қосылмайды.</p>
       </div>
     </section>
+  </main>
 
-    <section id="tab-history" class="content">
-      <div class="hero">
-        <div>
-          <h1>Тапсырмалар тарихы</h1>
-          <p>Бұрын орындалған тапсырмалар мен Абдуллахтың тексеру қорытындылары.</p>
-        </div>
-        <button class="btn" onclick="clearHistory()">Тарихты тазарту</button>
-      </div>
-      <div id="history-container"></div>
-    </section>
-  </div><script>
+  <div id="toast" class="toast"></div><script>
+    const STORAGE_KEY = "ai_office_aero_history_v1";
+    let soundEnabled = true;
+    let audioCtx = null;
     let selectedType = "ҚМЖ";
     let lastResult = null;
-    let historyItems = JSON.parse(localStorage.getItem("ai_office_4_v2_history") || "[]");
+    let historyItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-    document.querySelectorAll("#type-chips .chip").forEach(btn => {
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = "sine", delay = 0, gainPeak = 0.08, slideTo = null) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function uiSound(kind) {
+      if (kind === "nav") {
+        playTone(440, 0.16, "sine", 0, 0.06, 554);
+      } else if (kind === "chip") {
+        playTone(587, 0.11, "triangle", 0, 0.055, 784);
+      } else if (kind === "generate") {
+        playTone(523.25, 0.14, "sine", 0, 0.07);
+        playTone(659.25, 0.16, "sine", 0.07, 0.07);
+        playTone(783.99, 0.24, "triangle", 0.14, 0.065);
+      } else if (kind === "export") {
+        playTone(659.25, 0.15, "sine", 0, 0.07);
+        playTone(987.77, 0.28, "sine", 0.09, 0.075);
+      } else if (kind === "copy") {
+        playTone(880, 0.09, "sine", 0, 0.05, 1046);
+      } else if (kind === "clear") {
+        playTone(420, 0.14, "sine", 0, 0.055, 260);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("sound-btn");
+      btn.textContent = soundEnabled ? "🔊 Дыбыс: Қосулы" : "🔇 Дыбыс: Өшірулі";
+      if (soundEnabled) playTone(660, 0.14, "sine", 0, 0.07, 880);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    document.querySelectorAll("#type-chips .chip").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#type-chips .chip").forEach(c => c.classList.remove("active"));
+        uiSound("chip");
+        document.querySelectorAll("#type-chips .chip").forEach((c) => c.classList.remove("active"));
         btn.classList.add("active");
         selectedType = btn.dataset.type;
+        document.getElementById("stat-mode").textContent = selectedType;
         updateExportButtonLabel();
       });
     });
 
     function updateExportButtonLabel() {
       const exportBtn = document.getElementById("export-btn");
-      if (selectedType === "Ойын") {
-        exportBtn.textContent = "⬇️ Ойынды жүктеу (.html)";
-      } else if (selectedType === "Презентация") {
-        exportBtn.textContent = "⬇️ Презентация мәтінін жүктеу (.doc)";
-      } else {
-        exportBtn.textContent = "⬇️ Құжатты жүктеу (.doc)";
-      }
+      if (selectedType === "Презентация") exportBtn.textContent = "Дизайнды жүктеу (.html)";
+      else if (selectedType === "Ойын") exportBtn.textContent = "Ойынды жүктеу (.html)";
+      else exportBtn.textContent = "Құжатты жүктеу (.doc)";
     }
     updateExportButtonLabel();
 
     function switchTab(tabName, el) {
-      document.querySelectorAll(".content").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".content").forEach((s) => s.classList.remove("active"));
       document.getElementById("tab-" + tabName).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
       if (el) el.classList.add("active");
-      const titles = {
-        dashboard: "Басты панель",
-        office2d: "2D ИИ офисі",
-        tasks: "AI тапсырмалар",
-        agents: "Агенттер (4)",
-        history: "Тапсырмалар тарихы"
-      };
-      document.getElementById("breadcrumb").textContent = "AI ОФИС / " + (titles[tabName] || tabName);
     }
 
-    function openTabByName(name) {
-      const idxMap = { dashboard: 0, office2d: 1, tasks: 2, agents: 3, history: 4 };
-      const btns = document.querySelectorAll(".nav-btn");
-      switchTab(name, btns[idxMap[name]]);
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function setAgentState(key, statusText, bubbleText, isBusy = false) {
-      const zone = document.getElementById("zone-" + key);
-      const badge = document.getElementById("badge-" + key);
-      const bubble = document.getElementById("bubble-" + key);
-      if (zone) zone.classList.toggle("working", isBusy);
-      if (badge) {
-        badge.textContent = statusText;
-        badge.classList.toggle("busy", isBusy);
-      }
-      if (bubble && bubbleText) bubble.textContent = bubbleText;
+    function stripForbiddenReview(text = "") {
+      return String(text)
+        .split(/Абдуллахтың тексеру пікірі|Тексеруші Абдуллахтың|Тексерушінің қорытындысы/i)[0]
+        .replace(/\r\n/g, "\n")
+        .trim();
     }
 
-    function pickWorker(type, chosen) {
-      if (chosen && chosen !== "auto") return chosen;
-      if (type === "Презентация" || type === "Ойын") return "Жандос";
-      if (type === "ҚМЖ" || type === "Құжат") return "Виктор";
-      return "Диар";
-    }
+    async function generateResult() {
+      const title = document.getElementById("title-input").value.trim() || "ҚМЖ";
+      const worker = document.getElementById("worker-input").value.trim() || "Виктор";
+      const prompt = document.getElementById("prompt-input").value.trim();
+      const box = document.getElementById("result-box");
 
-    function buildPlayableGameHtml(title, topic, rawText) {
-      const safeTitle = (title || topic || "Интерактивті Ойын").replace(/</g, "&lt;");
-      const safeTopic = (topic || title || "Сабақ тақырыбы").replace(/</g, "&lt;");
-      const safeNotes = (rawText || "").replace(/</g, "&lt;").slice(0, 1200);
-      return `<!DOCTYPE html>
-<html lang="kk">
-<head>
-  <meta charset="UTF-8" />
-  <title>${safeTitle} — Ойын</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 30px; }
-    .box { max-width: 720px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 14px; }
-    button { padding: 10px 16px; border-radius: 8px; border: 0; background: #2563eb; color: #fff; cursor: pointer; margin-top: 10px; }
-    pre { white-space: pre-wrap; background: #0f172a; padding: 14px; border-radius: 10px; margin-top: 16px; font-size: 13px; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <h1>🎮 ${safeTitle}</h1>
-    <p>Тақырып: <strong>${safeTopic}</strong></p>
-    <p>Ұпай: <span id="score">0</span></p>
-    <button onclick="addScore()">Дұрыс жауап (+10 ұпай)</button>
-    <pre>${safeNotes}</pre>
-  </div>
-  <script>
-    let score = 0;
-    function addScore() {
-      score += 10;
-      document.getElementById("score").textContent = score;
-    }
-  <\/script>
-</body>
-</html>`;
-    }
+      box.textContent = "Дайындалуда...";
+      let bodyText = prompt;
 
-    async function runTask() {
-      const title = document.getElementById("task-title").value.trim();
-      const desc = document.getElementById("task-desc").value.trim();
-      const chosenAgent = document.getElementById("task-agent").value;
-      const worker = pickWorker(selectedType, chosenAgent);
-
-      if (!title && !desc) {
-        alert("Тапсырманың тақырыбын немесе сипаттамасын жазыңыз.");
-        return;
-      }
-
-      const btn = document.getElementById("run-btn");
-      btn.disabled = true;
-      btn.textContent = "⏳ Мамандар орындап, Абдуллах тексеруде...";
-
-      setAgentState("diar", "Үйлестіруде", `Диар «${title || selectedType}» тапсырмасын ${worker} маманына берді.`, true);
-      if (worker === "Виктор") {
-        setAgentState("doc", "Жұмыс үстінде", `Виктор «${title || selectedType}» бойынша материал дайындауда...`, true);
-      } else if (worker === "Жандос") {
-        setAgentState("media", "Жұмыс үстінде", `Жандос «${title || selectedType}» бойынша презентация/ойын жасауда...`, true);
-      }
-      setAgentState("abdullah", "Тексеруге дайын", "Нәтиже түскен соң сапасын тексереді.", true);
-
-      const prompt = `
-Сен қазақ тілінде нақты, құрылымды әрі сапалы жауап беретін AI мамансың.
-Тапсырма түрі: ${selectedType}
-Тақырыбы: ${title || "Көрсетілмеген"}
-Толық сипаттама: ${desc || "Толық әрі кәсіби деңгейде дайында."}
-Жауапты орындаушы: ${worker}
-
-Ережелер:
-1) Егер тапсырма түрі "ҚМЖ" болса: сабақтың тақырыбы, мақсаты, сабақ кезеңдері, уақыты және бағалау критерийлерін нақты жаз.
-2) Егер тапсырма түрі "Презентация" болса: әр слайдтың нөмірі, тақырыбы, слайдтағы негізгі тезистер және көрнекілік ұсынысын жаз.
-3) Егер тапсырма түрі "Ойын" болса: ойын атауы, мақсаты, ережесі, деңгейлері/сұрақтары және ұпай есептеу тәртібін жаз.
-4) Егер тапсырма түрі "Құжат" болса: құжат құрылымымен (кіріспе, негізгі бөлім, қорытынды) толық мәтін дайында.
-
-Соңында бөлек блокпен "---АБДУЛЛАХ_ТЕКСЕРУІ---" деп жазып, тексеруші маман Абдуллахтың атынан жұмыстың артықшылығын, ықтимал түзетуді және 10 балдық бағасын жаз.
-`.trim();
-
-      let fullText = "";
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            prompt,
-            message: prompt,
-            taskType: selectedType,
-            worker
+            type: selectedType,
+            title,
+            prompt: `${title}. ${prompt}. Тек негізгі мәтінді жаз, қосымша тексеру пікірін қоспа.`
           })
         });
-        const data = await res.json();
-        fullText = data.reply || data.text || data.answer || data.message || JSON.stringify(data, null, 2);
-      } catch (err) {
-        fullText =
-          `### ${selectedType}: ${title || "Жаңа тапсырма"}\n` +
-          `Орындаушы: ${worker}\n\n` +
-          `Сипаттама: ${desc || "Стандартты үлгі бойынша дайындалды."}\n\n` +
-          `---АБДУЛЛАХ_ТЕКСЕРУІ---\n` +
-          `Тексеруші Абдуллах: /api/chat қосылымы уақытша қолжетімсіз болды (${err.message}). Баға: 6/10.`;
-      }
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.reply) bodyText = data.reply;
+        }
+      } catch (_) {}
 
-      const parts = fullText.split("---АБДУЛЛАХ_ТЕКСЕРУІ---");
-      const mainBody = (parts[0] || fullText).trim();
-      const reviewBody = (parts[1] || "Абдуллах тексерді: Материал құрылымы қаралды.").trim();
-
-      document.getElementById("result-heading").textContent = `${selectedType} — ${title || "Нәтиже"} (${worker})`;
-      document.getElementById("result-box").textContent = mainBody;
-
-      const revEl = document.getElementById("review-box");
-      revEl.style.display = "block";
-      revEl.innerHTML = `<strong>🔍 Абдуллах (Тексеруші маман) қорытындысы:</strong><br><div style="margin-top:6px;white-space:pre-wrap;">${reviewBody.replace(/</g, "&lt;")}</div>`;
-
-      document.getElementById("export-btn").disabled = false;
+      const cleanBody = stripForbiddenReview(bodyText) || `${title}\n\nСабақтың мақсаты мен барысы осында жазылады.`;
 
       lastResult = {
         id: Date.now(),
         type: selectedType,
-        title: title || `${selectedType} тапсырмасы`,
+        title,
         worker,
-        body: mainBody,
-        review: reviewBody,
+        body: cleanBody,
         date: new Date().toLocaleString("kk-KZ")
       };
 
+      box.textContent = cleanBody;
+      document.getElementById("export-btn").disabled = false;
+
       historyItems.unshift(lastResult);
-      localStorage.setItem("ai_office_4_v2_history", JSON.stringify(historyItems.slice(0, 40)));
-      renderStatsAndHistory();
-
-      setAgentState("diar", "Дайын", `Диар тапсырманы қабылдап, Абдуллахтың тексеруінен өткізді.`, false);
-      setAgentState("abdullah", "Тексерілді", `Абдуллах «${lastResult.title}» жұмысын тексерді.`, false);
-      setAgentState("doc", "Дайын", "Келесі ҚМЖ / құжат тапсырмасына дайын.", false);
-      setAgentState("media", "Дайын", "Келесі презентация / ойын тапсырмасына дайын.", false);
-
-      btn.disabled = false;
-      btn.textContent = "⚡ Тапсырманы орындау және Абдуллахқа тексерту";
+      historyItems = historyItems.slice(0, 30);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems));
+      renderHistory();
+      showToast("Материал дайын");
     }
 
-    function exportCurrentResult() {
-      if (!lastResult) return;
-      const slug = (lastResult.title || "material").replace(/[^\wа-яА-ЯёЁәіңғүұқөһӘІҢҒҮҰҚӨҺ\s-]/g, "").trim().replace(/\s+/g, "_") || "material";
-
-      if (lastResult.type === "Ойын") {
-        const htmlContent = buildPlayableGameHtml(lastResult.title, lastResult.type, lastResult.body);
-        downloadBlob(htmlContent, `${slug}_oyyn.html`, "text/html;charset=utf-8");
+    function renderHistory() {
+      document.getElementById("stat-count").textContent = String(historyItems.length);
+      const el = document.getElementById("history-list");
+      if (!historyItems.length) {
+        el.textContent = "Әзірге тапсырма жоқ.";
         return;
       }
+      el.innerHTML = historyItems
+        .map((item) => `<div style="padding:10px 0;border-bottom:1px solid var(--line);"><strong>${escapeHtml(item.title)}</strong> — ${escapeHtml(item.type)} <span class="muted">(${escapeHtml(item.date)})</span></div>`)
+        .join("");
+    }
+    renderHistory();
 
-      const docHtml = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>${lastResult.title}</title></head>
-<body style="font-family: Calibri, Arial, sans-serif; line-height: 1.5; padding: 24px;">
-  <h2>${lastResult.title}</h2>
-  <p><strong>Түрі:</strong> ${lastResult.type} | <strong>Орындаушы:</strong> ${lastResult.worker} | <strong>Күні:</strong> ${lastResult.date}</p>
-  <hr/>
-  <pre style="white-space: pre-wrap; font-family: inherit;">${lastResult.body}</pre>
-  <hr/>
-  <h3>Абдуллахтың тексеру пікірі</h3>
-  <pre style="white-space: pre-wrap; font-family: inherit;">${lastResult.review}</pre>
-</body>
-</html>`;
-      downloadBlob(docHtml, `${slug}_${lastResult.type}.doc`, "application/msword;charset=utf-8");
+    function clearHistory() {
+      historyItems = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      showToast("Тарих тазартылды");
     }
 
-    function downloadBlob(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
+    function clearWorkspace() {
+      document.getElementById("title-input").value = "";
+      document.getElementById("prompt-input").value = "";
+      document.getElementById("result-box").textContent = "Орындалған материал осында көрінеді.";
+      lastResult = null;
+      document.getElementById("export-btn").disabled = true;
+    }
+
+    function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = filename;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       URL.revokeObjectURL(url);
+    }
+
+    function exportCurrentResult() {
+      if (!lastResult) return;
+      const slug = (lastResult.title || "material")
+        .replace(/[^\wа-яА-ЯёЁәіңғүұқөһ\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "_") || "material";
+
+      if (lastResult.type === "Ойын" || lastResult.type === "Презентация") {
+        const html = `<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>${escapeHtml(lastResult.title)}</title></head><body style="font-family:'Times New Roman',Times,serif;font-size:12pt;padding:24px;"><h2>${escapeHtml(lastResult.title)}</h2><pre style="white-space:pre-wrap;font-family:'Times New Roman',Times,serif;font-size:12pt;">${escapeHtml(stripForbiddenReview(lastResult.body))}</pre></body></html>`;
+        downloadBlob(new Blob(["\ufeff", html], { type: "text/html;charset=utf-8" }), `${slug}.html`);
+        showToast("HTML файлы жүктелді");
+        return;
+      }
+
+      const cleanBody = stripForbiddenReview(lastResult.body);
+      const paragraphs = cleanBody
+        .split("\n")
+        .map((line) => {
+          const t = line.trim();
+          if (!t) {
+            return `<p style="margin:0 0 6pt 0;font-family:'Times New Roman',Times,serif;font-size:12pt;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';"><font face="Times New Roman" size="3">&nbsp;</font></p>`;
+          }
+          return `<p style="margin:0 0 6pt 0;line-height:1.35;text-align:justify;font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000000;mso-ascii-font-family:'Times New Roman';mso-hansi-font-family:'Times New Roman';mso-bidi-font-family:'Times New Roman';"><font face="Times New Roman" size="3" color="#000000">${escapeHtml(t)}</font></p>`;
+        })
+        .join("");
+
+      const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(lastResult.title)}</title>
+  <style>
+    @page WordSection1 { size: 210mm 297mm; margin: 20mm 20mm 20mm 20mm; }
+    div.WordSection1 { page: WordSection1; }
+    body, p, div, span, td, th, li, h1, h2, h3, pre {
+      font-family: "Times New Roman", Times, serif !important;
+      font-size: 12pt !important;
+      color: #000000 !important;
+      mso-ascii-font-family: "Times New Roman" !important;
+      mso-hansi-font-family: "Times New Roman" !important;
+      mso-bidi-font-family: "Times New Roman" !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="WordSection1">
+    <p style="margin:0 0 6pt 0;font-family:'Times New Roman',Times,serif;font-size:12pt;"><font face="Times New Roman" size="3" color="#000000"><b>${escapeHtml(lastResult.title)}</b></font></p>
+    <p style="margin:0 0 10pt 0;font-family:'Times New Roman',Times,serif;font-size:12pt;"><font face="Times New Roman" size="3" color="#000000"><b>Түрі:</b> ${escapeHtml(lastResult.type)} | <b>Орындаушы:</b> ${escapeHtml(lastResult.worker)} | <b>Күні:</b> ${escapeHtml(lastResult.date)}</font></p>
+    <hr style="border:none;border-top:1px solid #94a3b8;margin:0 0 12pt 0;">
+    ${paragraphs}
+  </div>
+</body>
+</html>`;
+
+      downloadBlob(new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" }), `${slug}_ҚМЖ.doc`);
+      showToast(".DOC жүктелді (Times New Roman 12pt)");
     }
 
     function copyResult() {
       if (!lastResult) return;
-      navigator.clipboard.writeText(`${lastResult.body}\n\n[Абдуллах тексеруі]\n${lastResult.review}`);
-      alert("Нәтиже көшірілді!");
+      navigator.clipboard?.writeText(stripForbiddenReview(lastResult.body));
+      showToast("Мәтін көшірілді");
     }
-
-    function renderStatsAndHistory() {
-      document.getElementById("stat-total").textContent = String(historyItems.length);
-      document.getElementById("stat-checked").textContent = String(historyItems.length);
-
-      const recentEl = document.getElementById("recent-list");
-      const histEl = document.getElementById("history-container");
-
-      if (!historyItems.length) {
-        recentEl.innerHTML = "Әзірге тапсырма берілмеген.";
-        histEl.innerHTML = `<div class="card" style="color:var(--muted);">Тарих бос.</div>`;
-        return;
-      }
-
-      recentEl.innerHTML = historyItems.slice(0, 3).map(item => `
-        <div class="history-item">
-          <div class="history-top">
-            <strong>${item.title}</strong>
-            <span class="badge">${item.type} • ${item.worker}</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);">${item.date}</div>
-        </div>
-      `).join("");
-
-      histEl.innerHTML = historyItems.map(item => `
-        <div class="history-item">
-          <div class="history-top">
-            <div>
-              <strong>${item.title}</strong>
-              <span style="font-size:12px;color:var(--muted);margin-left:8px;">${item.date}</span>
-            </div>
-            <span class="badge">${item.type} • ${item.worker}</span>
-          </div>
-          <div style="white-space:pre-wrap;font-size:13px;margin-top:8px;">${item.body.replace(/</g, "&lt;")}</div>
-          <div class="review-box"><strong>Абдуллах:</strong><br>${item.review.replace(/</g, "&lt;")}</div>
-        </div>
-      `).join("");
-    }
-
-    function clearHistory() {
-      historyItems = [];
-      localStorage.removeItem("ai_office_4_v2_history");
-      renderStatsAndHistory();
-    }
-
-    renderStatsAndHistory();
   </script>
 </body>
 </html>
